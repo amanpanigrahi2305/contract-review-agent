@@ -239,3 +239,5 @@ ui/node_modules/
 ui/dist/
 # Load test raw output
 loadtest/out/
+# Eval details with contract excerpts (CUAD text); metrics files are committed
+evals/results/raw/

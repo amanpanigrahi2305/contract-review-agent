@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import logging
 import random
+import threading
 import time
 from collections.abc import Callable, Sequence
 from typing import Any
@@ -82,6 +83,16 @@ class _Base:
         self.client = client
         self.spend = spend
         self.cache = cache
+        self.stats: dict[str, float] = {"calls": 0, "cached": 0, "spent_usd": 0.0}
+        self._stats_lock = threading.Lock()
+
+    def _add_spend(
+        self, usd: float, model: str, prompt_tokens: int, completion_tokens: int
+    ) -> None:
+        """Record real spend in the global ledger and in this model's own counter."""
+        self.spend.add(usd, model, prompt_tokens, completion_tokens)
+        with self._stats_lock:
+            self.stats["spent_usd"] += usd
 
 
 class OpenAIChat(_Base):
@@ -111,7 +122,9 @@ class OpenAIChat(_Base):
             "clause": meta.clause,
             "attempt": meta.attempt,
         }
+        self.stats["calls"] += 1
         if self.cache is not None and (hit := self.cache.get(key)):
+            self.stats["cached"] += 1
             pt, ct = int(hit["prompt_tokens"]), int(hit["completion_tokens"])
             c = cost_usd(hit["model"], pt, ct, prices)
             runlog.write(
@@ -166,7 +179,7 @@ class OpenAIChat(_Base):
             ct = resp.usage.completion_tokens if resp.usage else max_output_tokens
             model = resp.model or self.name
             c = cost_usd(model, pt, ct, prices)
-            self.spend.add(c, model, pt, ct)
+            self._add_spend(c, model, pt, ct)
             set_attrs(
                 sp,
                 **{
@@ -218,7 +231,7 @@ class OpenAIChat(_Base):
             return
         model = getattr(completion, "model", None) or self.name
         c = cost_usd(model, usage.prompt_tokens, usage.completion_tokens, self.settings.prices)
-        self.spend.add(c, model, usage.prompt_tokens, usage.completion_tokens)
+        self._add_spend(c, model, usage.prompt_tokens, usage.completion_tokens)
         runlog.write(
             **base_log,
             model=model,
@@ -266,7 +279,7 @@ class OpenAIEmbedder(_Base):
                     raise ModelError(f"API error {e.status_code}") from e
                 tokens = resp.usage.prompt_tokens
                 spent = cost_usd(self.name, tokens, 0, self.settings.prices)
-                self.spend.add(spent, self.name, tokens, 0)
+                self._add_spend(spent, self.name, tokens, 0)
                 set_attrs(sp, **{"llm.token_count.prompt": tokens, "cost_usd": round(spent, 6)})
             for i, d in zip(todo, resp.data, strict=True):
                 vecs[i] = list(d.embedding)

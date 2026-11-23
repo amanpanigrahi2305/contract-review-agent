@@ -1,0 +1,78 @@
+# Eval ledger
+
+Each entry: the prediction, written **before** the run, then the measured result (copied
+from the result file named in the entry). Predictions are guesses; results are measured.
+
+Models: small = `gpt-4.1-mini`, large = `gpt-4.1`, embeddings = `text-embedding-3-small`.
+
+---
+
+## 1. B on dev (10 contracts, CUAD train split): first real run, pipeline check
+
+**Prediction (2026-11-23, before the run):**
+- detection F1 0.75 to 0.85; span F1 0.55 to 0.70
+- grounding first try >= 0.90 (the prompt asks for verbatim quotes, excerpts are short)
+- review rate 0.20 to 0.35
+- cost per contract USD 0.005 to 0.015; latency p50 5 to 15 s
+
+**Result** (`evals/results/B-dev10-real-20261123T093925Z.json`): detection P 0.759 /
+R 0.932 / F1 0.837; span F1 0.796; grounding first try 0.852; review rate 0.08;
+auto-accepted precision 0.717; cost per contract USD 0.0118; latency p50 6.1 s, p95 8.9 s.
+Spend USD 0.118.
+
+Grounding was lower than predicted. Cause found on dev: CUAD texts contain layout filler
+inside sentences ("pursuant ------------- hereto"); the model drops it when quoting, so
+faithful quotes failed the check. Fix: the checker treats runs of 3+ filler characters as
+whitespace (words must still match exactly). This is a checker bug fix, made on dev,
+before any test-set run, and it applies to A, B and C alike.
+
+**1b. Same run after the fix** (`B-dev10-real-20261123T094255Z-fillerfix.json`, replayed
+from the response cache, USD 0): grounding first try 0.852 -> 0.944, review rate
+0.08 -> 0.03, detection and span unchanged (F1 0.837, span F1 0.796).
+
+---
+
+## 2. A on test (60 contracts): baseline, full contract in one gpt-4.1 call
+
+**Prediction (2026-11-23, before the run):**
+- detection F1 about 0.80 (the large model sees everything)
+- span F1 about 0.60 (it may quote longer passages than the lawyers' spans)
+- grounding first try about 0.85 (long context, more paraphrase risk)
+- cost per contract about USD 0.03; latency p50 about 15 s
+
+**Result** (`evals/results/A-test60-real-20261123T094910Z.json`, no cache): detection
+P 0.827 / R 0.909 / F1 0.866; span F1 0.808; grounding first try 0.961; review rate
+0.032; auto-accepted precision 0.834; cost per contract USD 0.0265; latency p50 3.3 s,
+p95 5.6 s; no contract needed truncation (largest prompt 54,632 tokens). Run cost USD 1.59.
+
+Better than predicted on every metric except cost (as predicted) and much faster than
+predicted: one long-context call is quicker than I guessed. Grounding was high: gpt-4.1
+copies verbatim well.
+
+---
+
+## 3. B on test (60 contracts): RAG + gpt-4.1-mini + grounding check and retry
+
+**Prediction (2026-11-23, before the run):**
+- detection F1 about 0.78 (a bit below A: retrieval can miss a clause)
+- span F1 about 0.62
+- grounding first try about 0.92
+- cost per contract about USD 0.01 (about 3x cheaper than A); latency p50 about 8 s
+
+**Result** (`evals/results/B-test60-real-20261123T095031Z.json`, no cache): detection
+P 0.751 / R 0.939 / F1 0.835; span F1 0.765; grounding first try 0.958; review rate
+0.032; auto-accepted precision 0.763; cost per contract USD 0.0097; latency p50 3.1 s,
+p95 11.5 s. Run cost USD 0.58.
+
+F1 close to the prediction, 0.031 below A; cost 2.7x lower than A, as predicted. Recall is
+higher than A's but precision is much lower: the small model says "present" too often.
+The review queue does not catch these false positives (review rate 3%, auto-accepted
+precision 0.763), so the confidence rules are not doing their job yet.
+
+**Note on two earlier test runs** (`A-test60-real-20261123T094432Z.json`,
+`B-test60-real-20261123T094432Z.json`): I started them by mistake in a way that was
+killed after a few seconds, then started them again. The killed attempt had already made
+some calls, so the second attempt replayed 14 (A) and 132 (B) answers from the cache, and
+the two ran at the same time, which mixed their spend counts. Their quality metrics are
+close to the clean runs above (A F1 0.862, B F1 0.841), but their latency is not real, so
+they are kept for the record only. `report.py` uses the clean runs.

@@ -20,7 +20,7 @@ from typing import Annotated, Any, TypedDict
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Checkpointer, Send, interrupt
 
-from app.checks.confidence import find_conflicts, level, score
+from app.checks.confidence import ConfidenceRules, find_conflicts, level, score
 from app.checks.normalizers import durations_in, normalize_value
 from app.checks.schema import clamp_confidence, schema_problems
 from app.clauses import CLAUSE_KEYS, CLAUSES_BY_KEY
@@ -266,7 +266,9 @@ def build_clause_graph(deps: GraphDeps):
     return g.compile()
 
 
-def reconcile_answers(answers: list[dict[str, Any]], deps: GraphDeps) -> list[dict[str, Any]]:
+def reconcile_answers(
+    answers: list[dict[str, Any]], rules: ConfidenceRules
+) -> list[dict[str, Any]]:
     """Order by clause, flag conflicting passages, set the review status."""
     by_key = {a["clause"]: dict(a) for a in answers}
     spans = {
@@ -281,7 +283,7 @@ def reconcile_answers(answers: list[dict[str, Any]], deps: GraphDeps) -> list[di
     for a in by_key.values():
         if a["status"] in ("missing", "reviewed"):
             continue
-        a["confidence_level"] = level(a["confidence"], a["flags"], deps.rules)
+        a["confidence_level"] = level(a["confidence"], a["flags"], rules)
         a["status"] = "needs_review" if a["confidence_level"] == "low" else "auto_accepted"
     return [by_key[k] for k in CLAUSE_KEYS if k in by_key]
 
@@ -318,7 +320,7 @@ def build_graph(deps: GraphDeps, checkpointer: Checkpointer = None):
         ]
 
     def reconcile(state: ContractState) -> dict[str, Any]:
-        final = reconcile_answers(state.get("results", []), deps)
+        final = reconcile_answers(state.get("results", []), deps.rules)
         stop = state.get("stop_reason")
         if stop is None:
             errors = [a["error"] for a in final if a.get("error")]
