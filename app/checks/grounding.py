@@ -6,7 +6,9 @@ normalized text at [start, end) must equal the normalized quote. This is the mai
 against invented clauses: an answer whose quote is not in the document is rejected.
 
 Normalization: runs of whitespace -> one space; curly quotes -> straight; dashes -> "-";
-non-breaking space -> space; soft hyphen removed. Case is kept (an exact quote).
+non-breaking space -> space; soft hyphen removed; Unicode compatibility forms folded
+(NFKC: a Greek question mark U+037E that PDFs use for ";" becomes ";", "ﬁ" becomes "fi").
+Case is kept (an exact quote).
 Layout filler (a run of 3+ of - _ . * = ~, e.g. "pursuant ------------- hereto" left by
 PDF conversion in CUAD texts) counts as whitespace: models drop it when they quote, and it
 carries no words, so the check still rejects any invented or changed wording.
@@ -15,6 +17,7 @@ carries no words, so the check still rejects any invented or changed wording.
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass
 
 _FILLER = re.compile(r"[-_.*=~‐-―]{3,}")
@@ -56,19 +59,23 @@ def normalize_with_map(text: str) -> NormalizedText:
         filler[m.start() : m.end()] = b"\x01" * (m.end() - m.start())
     prev_space = True  # drops leading whitespace
     for i, raw in enumerate(text):
-        ch = " " if filler[i] else raw.translate(_TRANSLATE)
-        if not ch:
-            continue
-        if ch.isspace():
-            if prev_space:
-                continue
-            out.append(" ")
-            idx.append(i)
-            prev_space = True
-        else:
-            out.append(ch)
-            idx.append(i)
-            prev_space = False
+        if filler[i]:
+            mapped = " "
+        elif raw < "\x80":
+            mapped = raw
+        else:  # compatibility forms: U+037E -> ";", "ﬁ" -> "fi", fullwidth -> ASCII
+            mapped = unicodedata.normalize("NFKC", raw).translate(_TRANSLATE)
+        for ch in mapped:
+            if ch.isspace():
+                if prev_space:
+                    continue
+                out.append(" ")
+                idx.append(i)
+                prev_space = True
+            else:
+                out.append(ch)
+                idx.append(i)
+                prev_space = False
     if out and out[-1] == " ":
         out.pop()
         idx.pop()

@@ -41,6 +41,14 @@ def test_grounding_whitespace_cases() -> None:
     assert g.locate("   the courts of New York.  ").passed
 
 
+def test_grounding_folds_unicode_compatibility_forms() -> None:
+    # PDF text with a Greek question mark (U+037E) for ";" and an "fi" ligature
+    text = "consent may be withheld at its discretion; provided that the ﬁrst Party"
+    g = GroundingChecker(text)
+    r = g.locate("consent may be withheld at its discretion; provided that the first Party")
+    assert r.passed and r.start == 0 and r.end == len(text)
+
+
 def test_grounding_ignores_layout_filler_but_not_words() -> None:
     text = "the rights pursuant ------------- hereto and the obligations ____ of the parties"
     g = GroundingChecker(text)
