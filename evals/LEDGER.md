@@ -172,3 +172,27 @@ variation of the models (temperature 0 is not fully deterministic), not from the
   verifier decisions on borderline passages
 - cost per contract about USD 0.019 (run cost USD 1.05 to 1.25); total spend after the
   run about USD 7.0, under the USD 9 guard
+
+**Result** (`evals/results/C-test60-real-20261123T213345Z-nfkc.json`, no cache, commit
+`3f403b5`): TP 189, FP 18, FN 42, TN 351. Precision 0.913 / recall 0.818 / F1 0.863;
+span F1 0.804; grounding first try 0.952; review rate 15.3%; auto-accepted precision
+0.913; cost per contract USD 0.0190; latency p50 4.8 s, p95 7.1 s. Run cost USD 1.14;
+total spend after the run USD 7.02.
+
+Against the prediction: inside the predicted range on F1, span F1 (at the low end),
+auto-accepted precision, review rate, cost, quotes ungrounded after the retry (7) and
+answers changed (7). Grounding first try was 0.952, a little under the predicted 0.96.
+
+What changed, from `uv run python -m evals.compare_runs C-test60-real-20261123T100536Z
+C-test60-real-20261123T213345Z-nfkc`: 7 of 600 present / not-present answers differ
+(2 are now right, 5 are now wrong), 16 review statuses and 3 span results differ; the
+verifier rejected 80 answers in both runs. I also re-ran every final quote of both runs
+through the grounding check as it was before `b5276db` (a one-off check, not kept as a
+script): the result is the same for all 287 quotes of this run and all 288 of entry 5.
+So no answer in this run depended on the NFKC fix; the 7 changes are run-to-run variation
+of the models at temperature 0.
+
+What this means: two identical C runs differ by 0.007 F1 (0.870 vs 0.863). That is more
+than the gap between A and C (0.866 vs 0.863), so a single run cannot rank A and C on F1.
+Entry 7 puts bootstrap intervals on this.
+

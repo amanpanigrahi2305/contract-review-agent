@@ -91,35 +91,35 @@ Test sample: 60 contracts from the official CUAD v1 test split (fixed seed), 10 
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | A. Baseline: full contract, one call | `gpt-4.1` | 60 | 0.827 / 0.909 / 0.866 | 0.808 | 100.0% (n=45) | 63.6% (n=33) | 96.1% | 3.2% | 0.834 | $0.0265 | 3.3 s / 5.6 s |
 | B. RAG: hybrid retrieval + small model + grounding check/retry | `gpt-4.1-mini` + `text-embedding-3-small` | 60 | 0.751 / 0.939 / 0.835 | 0.765 | 97.8% (n=45) | 45.5% (n=33) | 95.8% | 3.2% | 0.763 | $0.0097 | 3.1 s / 11.5 s |
-| C. B + large-model verifier on present answers | `gpt-4.1-mini` + `text-embedding-3-small` + `gpt-4.1` verifier | 60 | 0.918 / 0.827 / 0.870 | 0.815 | 97.8% (n=45) | 39.4% (n=33) | 96.2% | 15.0% | 0.919 | $0.0191 | 4.3 s / 6.0 s |
+| C. B + large-model verifier on present answers | `gpt-4.1-mini` + `text-embedding-3-small` + `gpt-4.1` verifier | 60 | 0.913 / 0.818 / 0.863 | 0.804 | 97.8% (n=45) | 39.4% (n=33) | 95.2% | 15.3% | 0.913 | $0.0190 | 4.8 s / 7.1 s |
 
 **Per clause type (test sample):**
 
 | Clause | Labeled present | A: F1 / span F1 | B: F1 / span F1 | C: F1 / span F1 |
 |---|---|---|---|---|
 | Governing Law | 46 | 0.989 / 0.968 | 0.989 / 0.968 | 1.000 / 0.978 |
-| Expiration Date | 44 | 0.925 / 0.882 | 0.933 / 0.867 | 0.881 / 0.833 |
+| Expiration Date | 44 | 0.925 / 0.882 | 0.933 / 0.867 | 0.892 / 0.843 |
 | Renewal Term | 14 | 0.875 / 0.813 | 0.800 / 0.800 | 0.880 / 0.880 |
 | Termination For Convenience | 17 | 0.789 / 0.737 | 0.739 / 0.696 | 0.889 / 0.833 |
-| Cap On Liability | 21 | 0.667 / 0.606 | 0.837 / 0.791 | 0.706 / 0.706 |
-| Uncapped Liability | 5 | 0.385 / 0.231 | 0.333 / 0.333 | 0.667 / 0.444 |
-| Non-Compete | 14 | 0.774 / 0.581 | 0.647 / 0.353 | 0.593 / 0.370 |
-| Exclusivity | 20 | 0.884 / 0.791 | 0.800 / 0.667 | 0.821 / 0.718 |
-| Change Of Control | 13 | 0.783 / 0.696 | 0.579 / 0.526 | 0.667 / 0.667 |
-| Anti-Assignment | 37 | 0.986 / 0.986 | 0.949 / 0.872 | 0.972 / 0.917 |
+| Cap On Liability | 21 | 0.667 / 0.606 | 0.837 / 0.791 | 0.706 / 0.647 |
+| Uncapped Liability | 5 | 0.385 / 0.231 | 0.333 / 0.333 | 0.444 / 0.444 |
+| Non-Compete | 14 | 0.774 / 0.581 | 0.647 / 0.353 | 0.538 / 0.385 |
+| Exclusivity | 20 | 0.884 / 0.791 | 0.800 / 0.667 | 0.829 / 0.683 |
+| Change Of Control | 13 | 0.783 / 0.696 | 0.579 / 0.526 | 0.600 / 0.600 |
+| Anti-Assignment | 37 | 0.986 / 0.986 | 0.949 / 0.872 | 0.972 / 0.889 |
 
 **Cost per contract** (token counts x list prices in `app/config.py`):
 
 - A. Baseline: full contract, one call: mean $0.0265 per contract (min $0.0055, max $0.1198; `gpt-4.1`)
 - B. RAG: hybrid retrieval + small model + grounding check/retry: mean $0.0097 per contract (min $0.0038, max $0.0178; `gpt-4.1-mini` + `text-embedding-3-small`)
-- C. B + large-model verifier on present answers: mean $0.0191 per contract (min $0.0038, max $0.0322; `gpt-4.1-mini` + `text-embedding-3-small` + `gpt-4.1` verifier)
-- Billed for these three test runs together: $3.32
+- C. B + large-model verifier on present answers: mean $0.0190 per contract (min $0.0038, max $0.0283; `gpt-4.1-mini` + `text-embedding-3-small` + `gpt-4.1` verifier)
+- Billed for these three test runs together: $3.31
 
 **Source files:**
 
 - A: `evals/results/A-test60-real-20261123T094910Z.json` (real model, 60 contracts, run cost $1.5900)
 - B: `evals/results/B-test60-real-20261123T095031Z.json` (real model, 60 contracts, run cost $0.5831)
-- C: `evals/results/C-test60-real-20261123T100536Z.json` (real model, 60 contracts, run cost $1.1459)
+- C: `evals/results/C-test60-real-20261123T213345Z-nfkc.json` (real model, 60 contracts, run cost $1.1410)
 <!-- RESULTS:END -->
 
 ### How the metrics are computed

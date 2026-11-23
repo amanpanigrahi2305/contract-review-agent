@@ -1,0 +1,762 @@
+{
+  "run_id": "C-test60-real-20261123T213345Z-nfkc",
+  "approach": "C",
+  "split": "test",
+  "n_contracts": 60,
+  "mode": "real",
+  "models": {
+    "small": "gpt-4.1-mini",
+    "large": "gpt-4.1",
+    "embed": "text-embedding-3-small",
+    "used": "gpt-4.1-mini"
+  },
+  "settings": {
+    "chunk_tokens": 400,
+    "chunk_overlap_tokens": 60,
+    "retrieval_k": 5,
+    "retry_k": 10,
+    "rrf_k": 60,
+    "baseline_max_input_tokens": 120000,
+    "min_model_confidence": 0.6,
+    "high_model_confidence": 0.85,
+    "weak_retrieval_cosine": 0.2,
+    "variant": {
+      "name": "C",
+      "retrieval_k": null,
+      "retry_k": null,
+      "verify_with": "large"
+    }
+  },
+  "git_commit": "3f403b5",
+  "finished_at": "2026-11-23T21:35:01.146561+00:00",
+  "wall_s": 80.7,
+  "spend_usd": 1.140986,
+  "llm_cache": false,
+  "llm_calls": 891,
+  "cache_hits": 0,
+  "stop_reasons": [],
+  "truncated_contracts": 0,
+  "ops": {
+    "cost_per_contract_mean": 0.019009846333333334,
+    "cost_total": 1.14059078,
+    "latency_p50_ms": 4806.839693512302,
+    "latency_p95_ms": 7084.850395904505
+  },
+  "metrics": {
+    "overall": {
+      "n": 600,
+      "tp": 189,
+      "fp": 18,
+      "fn": 42,
+      "tn": 351,
+      "precision": 0.9130434782608695,
+      "recall": 0.8181818181818182,
+      "f1": 0.863013698630137,
+      "span_precision": 0.8502415458937198,
+      "span_recall": 0.7619047619047619,
+      "span_f1": 0.8036529680365296,
+      "grounded_first_try": 0.9516908212560387,
+      "n_quotes": 207,
+      "review_rate": 0.15333333333333332,
+      "auto_accepted": 508,
+      "auto_precision": 0.9128205128205128,
+      "auto_accuracy": 0.937007874015748,
+      "value_n": 78,
+      "value_accuracy": 0.7307692307692307
+    },
+    "per_clause": {
+      "governing_law": {
+        "n": 60,
+        "tp": 46,
+        "fp": 0,
+        "fn": 0,
+        "tn": 14,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "span_precision": 0.9782608695652174,
+        "span_recall": 0.9782608695652174,
+        "span_f1": 0.9782608695652174,
+        "grounded_first_try": 1.0,
+        "n_quotes": 46,
+        "review_rate": 0.05,
+        "auto_accepted": 57,
+        "auto_precision": 1.0,
+        "auto_accuracy": 1.0,
+        "value_n": 45,
+        "value_accuracy": 0.9777777777777777
+      },
+      "expiration_date": {
+        "n": 60,
+        "tp": 37,
+        "fp": 2,
+        "fn": 7,
+        "tn": 14,
+        "precision": 0.9487179487179487,
+        "recall": 0.8409090909090909,
+        "f1": 0.891566265060241,
+        "span_precision": 0.8974358974358975,
+        "span_recall": 0.7954545454545454,
+        "span_f1": 0.8433734939759037,
+        "grounded_first_try": 0.9230769230769231,
+        "n_quotes": 39,
+        "review_rate": 0.16666666666666666,
+        "auto_accepted": 50,
+        "auto_precision": 0.9444444444444444,
+        "auto_accuracy": 0.92,
+        "value_n": 33,
+        "value_accuracy": 0.3939393939393939
+      },
+      "renewal_term": {
+        "n": 60,
+        "tp": 11,
+        "fp": 0,
+        "fn": 3,
+        "tn": 46,
+        "precision": 1.0,
+        "recall": 0.7857142857142857,
+        "f1": 0.88,
+        "span_precision": 1.0,
+        "span_recall": 0.7857142857142857,
+        "span_f1": 0.88,
+        "grounded_first_try": 1.0,
+        "n_quotes": 11,
+        "review_rate": 0.13333333333333333,
+        "auto_accepted": 52,
+        "auto_precision": 1.0,
+        "auto_accuracy": 1.0,
+        "value_n": 0,
+        "value_accuracy": null
+      },
+      "termination_for_convenience": {
+        "n": 60,
+        "tp": 16,
+        "fp": 3,
+        "fn": 1,
+        "tn": 40,
+        "precision": 0.8421052631578947,
+        "recall": 0.9411764705882353,
+        "f1": 0.8888888888888888,
+        "span_precision": 0.7894736842105263,
+        "span_recall": 0.8823529411764706,
+        "span_f1": 0.8333333333333333,
+        "grounded_first_try": 0.9473684210526315,
+        "n_quotes": 19,
+        "review_rate": 0.2,
+        "auto_accepted": 48,
+        "auto_precision": 0.8333333333333334,
+        "auto_accuracy": 0.9375,
+        "value_n": 0,
+        "value_accuracy": null
+      },
+      "cap_on_liability": {
+        "n": 60,
+        "tp": 12,
+        "fp": 1,
+        "fn": 9,
+        "tn": 38,
+        "precision": 0.9230769230769231,
+        "recall": 0.5714285714285714,
+        "f1": 0.7058823529411765,
+        "span_precision": 0.8461538461538461,
+        "span_recall": 0.5238095238095238,
+        "span_f1": 0.6470588235294118,
+        "grounded_first_try": 1.0,
+        "n_quotes": 13,
+        "review_rate": 0.15,
+        "auto_accepted": 51,
+        "auto_precision": 0.9230769230769231,
+        "auto_accuracy": 0.9215686274509803,
+        "value_n": 0,
+        "value_accuracy": null
+      },
+      "uncapped_liability": {
+        "n": 60,
+        "tp": 2,
+        "fp": 2,
+        "fn": 3,
+        "tn": 53,
+        "precision": 0.5,
+        "recall": 0.4,
+        "f1": 0.4444444444444445,
+        "span_precision": 0.5,
+        "span_recall": 0.4,
+        "span_f1": 0.4444444444444445,
+        "grounded_first_try": 0.75,
+        "n_quotes": 4,
+        "review_rate": 0.16666666666666666,
+        "auto_accepted": 50,
+        "auto_precision": 0.3333333333333333,
+        "auto_accuracy": 0.92,
+        "value_n": 0,
+        "value_accuracy": null
+      },
+      "non_compete": {
+        "n": 60,
+        "tp": 7,
+        "fp": 5,
+        "fn": 7,
+        "tn": 41,
+        "precision": 0.5833333333333334,
+        "recall": 0.5,
+        "f1": 0.5384615384615384,
+        "span_precision": 0.4166666666666667,
+        "span_recall": 0.35714285714285715,
+        "span_f1": 0.3846153846153846,
+        "grounded_first_try": 0.8333333333333334,
+        "n_quotes": 12,
+        "review_rate": 0.13333333333333333,
+        "auto_accepted": 52,
+        "auto_precision": 0.5,
+        "auto_accuracy": 0.8269230769230769,
+        "value_n": 0,
+        "value_accuracy": null
+      },
+      "exclusivity": {
+        "n": 60,
+        "tp": 17,
+        "fp": 4,
+        "fn": 3,
+        "tn": 36,
+        "precision": 0.8095238095238095,
+        "recall": 0.85,
+        "f1": 0.8292682926829269,
+        "span_precision": 0.6666666666666666,
+        "span_recall": 0.7,
+        "span_f1": 0.6829268292682926,
+        "grounded_first_try": 0.9047619047619048,
+        "n_quotes": 21,
+        "review_rate": 0.1,
+        "auto_accepted": 54,
+        "auto_precision": 0.8421052631578947,
+        "auto_accuracy": 0.9074074074074074,
+        "value_n": 0,
+        "value_accuracy": null
+      },
+      "change_of_control": {
+        "n": 60,
+        "tp": 6,
+        "fp": 1,
+        "fn": 7,
+        "tn": 46,
+        "precision": 0.8571428571428571,
+        "recall": 0.46153846153846156,
+        "f1": 0.6,
+        "span_precision": 0.8571428571428571,
+        "span_recall": 0.46153846153846156,
+        "span_f1": 0.6,
+        "grounded_first_try": 1.0,
+        "n_quotes": 7,
+        "review_rate": 0.3,
+        "auto_accepted": 42,
+        "auto_precision": 0.8571428571428571,
+        "auto_accuracy": 0.9285714285714286,
+        "value_n": 0,
+        "value_accuracy": null
+      },
+      "anti_assignment": {
+        "n": 60,
+        "tp": 35,
+        "fp": 0,
+        "fn": 2,
+        "tn": 23,
+        "precision": 1.0,
+        "recall": 0.9459459459459459,
+        "f1": 0.9722222222222222,
+        "span_precision": 0.9142857142857143,
+        "span_recall": 0.8648648648648649,
+        "span_f1": 0.888888888888889,
+        "grounded_first_try": 0.9714285714285714,
+        "n_quotes": 35,
+        "review_rate": 0.13333333333333333,
+        "auto_accepted": 52,
+        "auto_precision": 1.0,
+        "auto_accuracy": 1.0,
+        "value_n": 0,
+        "value_accuracy": null
+      }
+    }
+  },
+  "contracts": [
+    {
+      "title": "EcoScienceSolutionsInc_20180406_8-K_EX-10.1_11135398_EX-10.1_Sponsorship Agreement",
+      "cost_usd": 0.014571,
+      "latency_ms": 6545.1,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 22459
+    },
+    {
+      "title": "MERITLIFEINSURANCECO_06_19_2020-EX-10.(XIV)-MASTER SERVICES AGREEMENT",
+      "cost_usd": 0.022252,
+      "latency_ms": 7082.7,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 27611
+    },
+    {
+      "title": "ScansourceInc_20190822_10-K_EX-10.39_11793959_EX-10.39_Distributor Agreement",
+      "cost_usd": 0.012511,
+      "latency_ms": 6408.1,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 21062
+    },
+    {
+      "title": "HC2HOLDINGS,INC_05_14_2020-EX-10.1-COOPERATION AGREEMENT",
+      "cost_usd": 0.015949,
+      "latency_ms": 7265.2,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 24899
+    },
+    {
+      "title": "NOVOINTEGRATEDSCIENCES,INC_12_23_2019-EX-10.1-JOINT VENTURE AGREEMENT",
+      "cost_usd": 0.020339,
+      "latency_ms": 4368.2,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 26081
+    },
+    {
+      "title": "ArconicRolledProductsCorp_20191217_10-12B_EX-2.7_11923804_EX-2.7_Trademark License Agreement",
+      "cost_usd": 0.018843,
+      "latency_ms": 5253.4,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 26467
+    },
+    {
+      "title": "BizzingoInc_20120322_8-K_EX-10.17_7504499_EX-10.17_Endorsement Agreement",
+      "cost_usd": 0.026018,
+      "latency_ms": 6285.2,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 34123
+    },
+    {
+      "title": "PcquoteComInc_19990721_S-1A_EX-10.11_6377149_EX-10.11_Co-Branding Agreement2",
+      "cost_usd": 0.003909,
+      "latency_ms": 2148.2,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 8044
+    },
+    {
+      "title": "CHERRYHILLMORTGAGEINVESTMENTCORP_09_26_2013-EX-10.1-Strategic Alliance Agreement",
+      "cost_usd": 0.015514,
+      "latency_ms": 3718.9,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 23785
+    },
+    {
+      "title": "RitterPharmaceuticalsInc_20200313_S-4A_EX-10.54_12055220_EX-10.54_Development Agreement",
+      "cost_usd": 0.02628,
+      "latency_ms": 5022.2,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 30075
+    },
+    {
+      "title": "PaperexchangeComInc_20000322_S-1A_EX-10.4_5202103_EX-10.4_Co-Branding Agreement",
+      "cost_usd": 0.028022,
+      "latency_ms": 6271.4,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 27095
+    },
+    {
+      "title": "SUCAMPOPHARMACEUTICALS,INC_11_04_2015-EX-10.2-STRATEGIC ALLIANCE AGREEMENT",
+      "cost_usd": 0.023374,
+      "latency_ms": 7126.6,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 27129
+    },
+    {
+      "title": "HEMISPHERX - Sales, Marketing, Distribution, and Supply Agreement",
+      "cost_usd": 0.027622,
+      "latency_ms": 6117.7,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 30143
+    },
+    {
+      "title": "INGEVITYCORP_05_16_2016-EX-10.5-INTELLECTUAL PROPERTY AGREEMENT",
+      "cost_usd": 0.017733,
+      "latency_ms": 5025.3,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 31602
+    },
+    {
+      "title": "WESTERN COPPER - NON-COMPETITION AGREEMENT",
+      "cost_usd": 0.016124,
+      "latency_ms": 6440.0,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 27581
+    },
+    {
+      "title": "BABCOCK_WILCOXENTERPRISES,INC_08_04_2015-EX-10.17-INTELLECTUAL PROPERTY AGREEMENT between THE BABCOCK _ WILCOX COMPANY and BABCOCK _ WILCOX ENTERPRISES, INC.",
+      "cost_usd": 0.017485,
+      "latency_ms": 4704.5,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 22411
+    },
+    {
+      "title": "MSCIINC_02_28_2008-EX-10.10-",
+      "cost_usd": 0.015692,
+      "latency_ms": 5151.8,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 23161
+    },
+    {
+      "title": "WatchitMediaInc_20061201_8-K_EX-10.1_4148672_EX-10.1_Content License Agreement",
+      "cost_usd": 0.008732,
+      "latency_ms": 3242.4,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 11435
+    },
+    {
+      "title": "VALENCETECHNOLOGYINC_02_14_2003-EX-10-JOINT VENTURE CONTRACT",
+      "cost_usd": 0.022136,
+      "latency_ms": 4265.3,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 23078
+    },
+    {
+      "title": "ACCELERATEDTECHNOLOGIESHOLDINGCORP_04_24_2003-EX-10.13-JOINT VENTURE AGREEMENT",
+      "cost_usd": 0.016485,
+      "latency_ms": 4431.7,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 20680
+    },
+    {
+      "title": "PLAYAHOTELS_RESORTSNV_03_14_2017-EX-10.22-STRATEGIC ALLIANCE AGREEMENT (Hyatt Ziva Cancun)",
+      "cost_usd": 0.015282,
+      "latency_ms": 4847.4,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 21064
+    },
+    {
+      "title": "EbixInc_20010515_10-Q_EX-10.3_4049767_EX-10.3_Co-Branding Agreement",
+      "cost_usd": 0.021011,
+      "latency_ms": 6591.8,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 21113
+    },
+    {
+      "title": "CYBERIANOUTPOSTINC_07_09_1998-EX-10.13-PROMOTION AGREEMENT",
+      "cost_usd": 0.021949,
+      "latency_ms": 4625.0,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 21267
+    },
+    {
+      "title": "PcquoteComInc_19990721_S-1A_EX-10.11_6377149_EX-10.11_Co-Branding Agreement1",
+      "cost_usd": 0.01851,
+      "latency_ms": 4015.2,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 22431
+    },
+    {
+      "title": "GridironBionutrientsInc_20171206_8-K_EX-10.2_10972556_EX-10.2_Endorsement Agreement",
+      "cost_usd": 0.006614,
+      "latency_ms": 2028.3,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 14704
+    },
+    {
+      "title": "EMERALDHEALTHTHERAPEUTICSINC_06_10_2020-EX-4.5-CONSULTING AGREEMENT - DR. GAETANO MORELLO N.D. INC.",
+      "cost_usd": 0.021962,
+      "latency_ms": 4040.0,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 22815
+    },
+    {
+      "title": "STWRESOURCESHOLDINGCORP_08_06_2014-EX-10.1-COOPERATION AGREEMENT",
+      "cost_usd": 0.019451,
+      "latency_ms": 4558.1,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 27145
+    },
+    {
+      "title": "GRANTIERRAENERGYINC_05_07_2012-EX-10.6-TRANSPORTATION CONTRACT",
+      "cost_usd": 0.023779,
+      "latency_ms": 5632.7,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 27597
+    },
+    {
+      "title": "WOMENSGOLFUNLIMITEDINC_03_29_2000-EX-10.13-ENDORSEMENT AGREEMENT",
+      "cost_usd": 0.022376,
+      "latency_ms": 4903.8,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 21669
+    },
+    {
+      "title": "Columbia Laboratories, (Bermuda) Ltd. - AMEND NO. 2 TO MANUFACTURING AND SUPPLY AGREEMENT",
+      "cost_usd": 0.02428,
+      "latency_ms": 4914.7,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 30933
+    },
+    {
+      "title": "TRICITYBANKSHARESCORP_05_15_1998-EX-10-OUTSOURCING AGREEMENT",
+      "cost_usd": 0.027881,
+      "latency_ms": 5140.4,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 24073
+    },
+    {
+      "title": "VIVINT SOLAR, INC. - NON-COMPETITION AGREEMENT",
+      "cost_usd": 0.013707,
+      "latency_ms": 5376.1,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 17627
+    },
+    {
+      "title": "TEARDROPGOLFCO_10_23_1996-EX-10.12-ENDORSEMENT AGREEMENT",
+      "cost_usd": 0.020238,
+      "latency_ms": 6623.4,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 25569
+    },
+    {
+      "title": "WASTE2ENERGYHOLDINGS,INC_06_03_2010-EX-10.2-STRATEGIC ALLIANCE AGREEMENT",
+      "cost_usd": 0.016109,
+      "latency_ms": 3497.1,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 25591
+    },
+    {
+      "title": "CardlyticsInc_20180112_S-1_EX-10.16_11002987_EX-10.16_Maintenance Agreement3",
+      "cost_usd": 0.004667,
+      "latency_ms": 1837.7,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 9924
+    },
+    {
+      "title": "BIOPURECORP_06_30_1999-EX-10.13-AGENCY AGREEMENT",
+      "cost_usd": 0.024174,
+      "latency_ms": 3868.5,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 25315
+    },
+    {
+      "title": "CENTRACKINTERNATIONALINC_10_29_1999-EX-10.3-WEB SITE HOSTING AGREEMENT",
+      "cost_usd": 0.019719,
+      "latency_ms": 3470.9,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 22401
+    },
+    {
+      "title": "DovaPharmaceuticalsInc_20181108_10-Q_EX-10.2_11414857_EX-10.2_Promotion Agreement",
+      "cost_usd": 0.027525,
+      "latency_ms": 5555.3,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 26139
+    },
+    {
+      "title": "HALITRON,INC_03_01_2005-EX-10.15-SPONSORSHIP AND DEVELOPMENT AGREEMENT",
+      "cost_usd": 0.024834,
+      "latency_ms": 4521.3,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 23167
+    },
+    {
+      "title": "PANDIONTHERAPEUTICSHOLDCOLLC_05_22_2020-EX-10.17-CONSULTING AGREEMENT",
+      "cost_usd": 0.018993,
+      "latency_ms": 5005.3,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 19302
+    },
+    {
+      "title": "Reinsurance Group of America, Incorporated - A_R REMARKETING  AGREEMENT",
+      "cost_usd": 0.016477,
+      "latency_ms": 5464.5,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 25461
+    },
+    {
+      "title": "KENTUCKYUTILITIESCO_03_25_2003-EX-10.65-TRANSPORTATION AGREEMENT",
+      "cost_usd": 0.022941,
+      "latency_ms": 3824.6,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 27886
+    },
+    {
+      "title": "IMPCOTECHNOLOGIESINC_04_15_2003-EX-10.65-JOINT VENTURE AGREEMENT",
+      "cost_usd": 0.023122,
+      "latency_ms": 4402.4,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 27251
+    },
+    {
+      "title": "LOOKSMARTLTD_07_20_2012-EX-99.(D)(I)-SPONSORSHIP AGREEMENT",
+      "cost_usd": 0.021392,
+      "latency_ms": 6301.1,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 27355
+    },
+    {
+      "title": "MFAFINANCIAL,INC_07_06_2020-EX-99.D-JOINT FILING AGREEMENT",
+      "cost_usd": 0.006972,
+      "latency_ms": 2110.6,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 15614
+    },
+    {
+      "title": "HarpoonTherapeuticsInc_20200312_10-K_EX-10.18_12051356_EX-10.18_Development Agreement",
+      "cost_usd": 0.026082,
+      "latency_ms": 5726.3,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 24588
+    },
+    {
+      "title": "SPIENERGYCO,LTD_07_10_2014-EX-10-Cooperation Agreement of 50MWp Photovoltaic Grid-connected Power Generation Project in Yangqiao of~1",
+      "cost_usd": 0.005262,
+      "latency_ms": 2201.7,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 11354
+    },
+    {
+      "title": "XinhuaSportsEntertainmentLtd_20070221_F-1_EX-99.4_645553_EX-99.4_Content License Agreement",
+      "cost_usd": 0.017497,
+      "latency_ms": 4175.7,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 19480
+    },
+    {
+      "title": "BerkshireHillsBancorpInc_20120809_10-Q_EX-10.16_7708169_EX-10.16_Endorsement Agreement",
+      "cost_usd": 0.018504,
+      "latency_ms": 4672.3,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 26088
+    },
+    {
+      "title": "RMRGROUPINC_01_22_2020-EX-99.1-JOINT FILING AGREEMENT",
+      "cost_usd": 0.003794,
+      "latency_ms": 2240.9,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 7744
+    },
+    {
+      "title": "ONEMAINHOLDINGS,INC_02_20_2020-EX-99.D-JOINT FILING AGREEMENT",
+      "cost_usd": 0.009754,
+      "latency_ms": 2215.0,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 22524
+    },
+    {
+      "title": "USASYNTHETICFUELCORP_10_21_2010-EX-10.10-STRATEGIC ALLIANCE AGREEMENT",
+      "cost_usd": 0.021077,
+      "latency_ms": 4877.8,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 28154
+    },
+    {
+      "title": "DRIVENDELIVERIES,INC_05_22_2020-EX-10.4-CONSULTING AGREEMENT",
+      "cost_usd": 0.024286,
+      "latency_ms": 4237.7,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 28246
+    },
+    {
+      "title": "AgapeAtpCorp_20191202_10-KA_EX-10.1_11911128_EX-10.1_Supply Agreement",
+      "cost_usd": 0.028294,
+      "latency_ms": 4570.4,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 28874
+    },
+    {
+      "title": "PhotronicsInc_20171219_10-QA_EX-10.28_10982650_EX-10.28_Outsourcing Agreement",
+      "cost_usd": 0.018353,
+      "latency_ms": 6011.6,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 22181
+    },
+    {
+      "title": "AFSALABANCORPINC_08_01_1996-EX-1.1-AGENCY AGREEMENT",
+      "cost_usd": 0.018489,
+      "latency_ms": 4494.2,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 25178
+    },
+    {
+      "title": "GpaqAcquisitionHoldingsInc_20200123_S-4A_EX-10.8_11951679_EX-10.8_Service Agreement",
+      "cost_usd": 0.026581,
+      "latency_ms": 5003.4,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 30187
+    },
+    {
+      "title": "HERTZGLOBALHOLDINGS,INC_07_07_2016-EX-10.4-INTELLECTUAL PROPERTY AGREEMENT",
+      "cost_usd": 0.021679,
+      "latency_ms": 4766.3,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 27842
+    },
+    {
+      "title": "BOLIVARMININGCORP_05_23_2003-EX-2.1-VISP WEB SITE BUILDING AND HOSTING AGREEMENT",
+      "cost_usd": 0.021434,
+      "latency_ms": 3552.2,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 20622
+    },
+    {
+      "title": "ElPolloLocoHoldingsInc_20200306_10-K_EX-10.16_12041700_EX-10.16_Development Agreement",
+      "cost_usd": 0.02595,
+      "latency_ms": 11932.8,
+      "stop_reason": null,
+      "truncated": false,
+      "input_tokens": 38407
+    }
+  ]
+}

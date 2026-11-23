@@ -50,29 +50,29 @@ CUAD test contracts).
 
 | | A: full contract, one `gpt-4.1` call | B: RAG + `gpt-4.1-mini` | C: B + `gpt-4.1` verifier |
 |---|---|---|---|
-| Detection F1 | 0.866 | 0.835 | 0.870 |
-| Precision / recall | 0.827 / 0.909 | 0.751 / 0.939 | 0.918 / 0.827 |
-| Auto-accepted precision | 0.834 | 0.763 | 0.919 |
-| Cost per contract | USD 0.0265 | USD 0.0097 | USD 0.0191 |
+| Detection F1 | 0.866 | 0.835 | 0.863 |
+| Precision / recall | 0.827 / 0.909 | 0.751 / 0.939 | 0.913 / 0.818 |
+| Auto-accepted precision | 0.834 | 0.763 | 0.913 |
+| Cost per contract | USD 0.0265 | USD 0.0097 | USD 0.0190 |
 
 The honest result: on CUAD, full context is a strong baseline. The largest test contract
 was 54,632 prompt tokens, well inside `gpt-4.1`'s window, so A never had to truncate.
 Plain RAG (B) is 2.7x cheaper but loses 0.031 F1, almost all of it in precision.
 
-The product uses C. It matches A's F1 at 28% lower cost, and what matters more for a review
-tool: what it auto-accepts is right more often (0.919 vs 0.834), and its review queue holds
-the doubtful cases. RAG also keeps working where full context does not: longer contracts,
+The product uses C. Its F1 is within 0.003 of A's (0.863 vs 0.866) at 28% lower cost, and
+what matters more for a review tool: what it auto-accepts is right more often (0.913 vs
+0.834), and its review queue holds the doubtful cases. RAG also keeps working where full context does not: longer contracts,
 more clause types (cost grows per clause, not per contract length times clause count), and
 cited excerpts that are short enough for a person to check.
 
-The price: C's recall is lower than A's (0.827 vs 0.909) and its review queue is larger
-(15% vs 3.2%). The verifier's rejections go to the queue rather than being dropped, but the
+The price: C's recall is lower than A's (0.818 vs 0.909) and its review queue is larger
+(15.3% vs 3.2%). The verifier's rejections go to the queue rather than being dropped, but the
 queue is work for a person.
 
 ### 2. Small vs large model
 
 The small model does the many calls (10 per contract plus retries); the large model only
-judges the answers that claim a clause is present (283 verifier calls for the 60 test
+judges the answers that claim a clause is present (280 verifier calls for the 60 test
 contracts, 4.7 per contract, from the run log).
 Error analysis (`evals/ERRORS.md`) showed that the small model's errors were judgment
 errors on a passage it had already found, not retrieval misses, so paying for a stronger
@@ -94,8 +94,8 @@ if it fails again, the answer goes to review flagged `ungrounded_quote`.
 Why not ask the model for offsets: models cannot count characters. Why not trust the
 quote: the model could make up a clause, and a contract reviewer must be able to click and
 see it in the source. Why deterministic: it is free, instant, testable and cannot be
-talked out of its decision by text inside the contract. 96% of quotes passed on the first
-try on the test set (A, B and C); the check found two real text problems along the way
+talked out of its decision by text inside the contract. 95 to 96% of quotes passed on the
+first try on the test set (A, B and C); the check found two real text problems along the way
 (layout filler in CUAD texts, U+037E in PDF output) that are now normalized.
 
 ### 4. Why LangGraph
@@ -137,14 +137,15 @@ checkpoints), or Temporal (strong durability, but a second server to run).
 
 ## Limits
 
-- **Recall vs precision:** the verifier rejects some true clauses (29 of the 220 true
-  positives it saw on the test set); a person must clear the review queue (15% of
+- **Recall vs precision:** the verifier rejects some true clauses (27 of the 216 true
+  positives it saw on the test set); a person must clear the review queue (15.3% of
   clauses) to get them back.
 - **Values:** Expiration Date value accuracy is 39 to 64% (n=33). When the term is relative
   ("two years from the Effective Date"), the excerpt often lacks the start date, so the
   system returns "P2Y after start" instead of the computed date the CUAD lawyers wrote.
 - **Small samples per clause:** Uncapped Liability has 5 labeled instances in the test
-  sample, so its F1 swings a lot from run to run.
+  sample, so its F1 swings a lot from run to run (0.667 and 0.444 in two identical C
+  runs).
 - **One test sample:** 60 contracts, one run per approach, temperature 0 but not fully
   deterministic. Differences under about 0.02 F1 are within noise.
 - **Not measured:** quality after human review, reviewer time saved, PDF-specific accuracy
