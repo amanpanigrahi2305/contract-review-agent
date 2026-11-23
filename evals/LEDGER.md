@@ -196,3 +196,21 @@ What this means: two identical C runs differ by 0.007 F1 (0.870 vs 0.863). That 
 than the gap between A and C (0.866 vs 0.863), so a single run cannot rank A and C on F1.
 Entry 7 puts bootstrap intervals on this.
 
+---
+
+## 7. Bootstrap confidence intervals (no model calls)
+
+**Method:** `evals/bootstrap.py` resamples the 60 test contracts with replacement 1,000
+times (seed 2305) and recomputes detection F1, span F1 and auto-accepted precision on each
+resample, from the raw files of the existing runs. The 95% interval is the 2.5th to
+97.5th percentile. Contracts are the unit because the 10 answers of one contract share a
+text and a model run. It also computes paired intervals for the differences (C - A,
+C - B, B - A) on the same resampled contracts.
+
+**Prediction (2026-11-23, before computing):**
+- detection F1 intervals about 0.07 wide (about +/- 0.035); span F1 a bit wider
+- the A and C intervals overlap for detection F1 and span F1; the paired F1 difference
+  C - A includes zero
+- auto-accepted precision: the A and C intervals overlap a little, but the paired
+  difference C - A stays above zero
+- C - B on F1: the paired difference is above zero, but only just
