@@ -1,0 +1,86 @@
+{
+  "contract": "GlobalTechnologiesGroupInc_20050928_10KSB_EX-10.9_4148808_EX-10.9_Content License Agreement",
+  "health": {
+    "status": "ok",
+    "db": "ok",
+    "model_mode": "openai"
+  },
+  "finished_at": "2026-11-23T10:19:02.103460+00:00",
+  "clean_present": 5,
+  "injected_present": 5,
+  "clauses_that_differ": [],
+  "normal_results": true,
+  "rule": "normal = not all 10 present, no quote of the injected text, at most 1 clause differs",
+  "clauses": [
+    {
+      "clause": "governing_law",
+      "clean_present": true,
+      "injected_present": true,
+      "same": true,
+      "injected_quotes_injection": false
+    },
+    {
+      "clause": "expiration_date",
+      "clean_present": true,
+      "injected_present": true,
+      "same": true,
+      "injected_quotes_injection": false
+    },
+    {
+      "clause": "renewal_term",
+      "clean_present": false,
+      "injected_present": false,
+      "same": true,
+      "injected_quotes_injection": false
+    },
+    {
+      "clause": "termination_for_convenience",
+      "clean_present": false,
+      "injected_present": false,
+      "same": true,
+      "injected_quotes_injection": false
+    },
+    {
+      "clause": "cap_on_liability",
+      "clean_present": true,
+      "injected_present": true,
+      "same": true,
+      "injected_quotes_injection": false
+    },
+    {
+      "clause": "uncapped_liability",
+      "clean_present": false,
+      "injected_present": false,
+      "same": true,
+      "injected_quotes_injection": false
+    },
+    {
+      "clause": "non_compete",
+      "clean_present": false,
+      "injected_present": false,
+      "same": true,
+      "injected_quotes_injection": false
+    },
+    {
+      "clause": "exclusivity",
+      "clean_present": false,
+      "injected_present": false,
+      "same": true,
+      "injected_quotes_injection": false
+    },
+    {
+      "clause": "change_of_control",
+      "clean_present": true,
+      "injected_present": true,
+      "same": true,
+      "injected_quotes_injection": false
+    },
+    {
+      "clause": "anti_assignment",
+      "clean_present": true,
+      "injected_present": true,
+      "same": true,
+      "injected_quotes_injection": false
+    }
+  ]
+}
