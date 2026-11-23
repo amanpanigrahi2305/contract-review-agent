@@ -34,7 +34,7 @@ def build_models(settings: Settings, *, verify: bool = True) -> Models:
 
     from app.llm.openai_client import OpenAIChat, OpenAIEmbedder, check_models_available
 
-    if settings.openai_api_key is None:
+    if settings.openai_api_key is None or not settings.has_key():
         raise RuntimeError("MODEL_MODE=openai needs OPENAI_API_KEY")
     client = OpenAI(
         api_key=settings.openai_api_key.get_secret_value(),

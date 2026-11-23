@@ -39,7 +39,7 @@ migrate: ## Apply database migrations
 
 .PHONY: dev
 dev: migrate ## Run API (:8000), worker and UI (:5173) locally
-	./scripts/dev.sh
+	bash scripts/dev.sh
 
 .PHONY: stack
 stack: ## Run the whole stack (app, worker, db, phoenix) in Docker
@@ -87,7 +87,7 @@ report: ## Rewrite the README results table from evals/results/*.json
 
 .PHONY: loadtest
 loadtest: ## 10 concurrent uploads against a running API with the fake model
-	./loadtest/run.sh
+	bash loadtest/run.sh
 
 .PHONY: ui
 ui: ## Build the UI into ui/dist

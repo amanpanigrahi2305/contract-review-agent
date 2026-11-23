@@ -93,9 +93,12 @@ class Settings(BaseSettings):
     service_name: str = "contract-review-agent"
     log_level: str = "INFO"
 
+    def has_key(self) -> bool:
+        return bool(self.openai_api_key and self.openai_api_key.get_secret_value().strip())
+
     def resolved_model_mode(self) -> Literal["openai", "fake"]:
         if self.model_mode == "auto":
-            return "openai" if self.openai_api_key else "fake"
+            return "openai" if self.has_key() else "fake"
         return self.model_mode
 
 
