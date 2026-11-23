@@ -57,13 +57,17 @@ CUAD test contracts).
 
 The honest result: on CUAD, full context is a strong baseline. The largest test contract
 was 54,632 prompt tokens, well inside `gpt-4.1`'s window, so A never had to truncate.
-Plain RAG (B) is 2.7x cheaper but loses 0.031 F1, almost all of it in precision.
+Plain RAG (B) is 2.7x cheaper but loses 0.031 F1, almost all of it in precision (paired
+bootstrap difference -0.031, 95% CI -0.064 to +0.001: a borderline loss on 60 contracts).
 
-The product uses C. Its F1 is within 0.003 of A's (0.863 vs 0.866) at 28% lower cost, and
-what matters more for a review tool: what it auto-accepts is right more often (0.913 vs
-0.834), and its review queue holds the doubtful cases. RAG also keeps working where full context does not: longer contracts,
-more clause types (cost grows per clause, not per contract length times clause count), and
-cited excerpts that are short enough for a person to check.
+The product uses C. On this sample its quality is the same as A's: the paired difference in
+F1 is -0.003 (95% CI -0.034 to +0.030) and in span F1 -0.005 (-0.046 to +0.042). It costs
+28% less per contract, and, what matters more for a review tool, what it auto-accepts is
+right more often: 0.913 vs 0.834, paired difference +0.079 (+0.043 to +0.120), a clear
+difference. Its review queue holds the doubtful cases. RAG also keeps working where full
+context does not: longer contracts, more clause types (cost grows per clause, not per
+contract length times clause count), and cited excerpts that are short enough for a person
+to check.
 
 The price: C's recall is lower than A's (0.818 vs 0.909) and its review queue is larger
 (15.3% vs 3.2%). The verifier's rejections go to the queue rather than being dropped, but the
@@ -146,8 +150,10 @@ checkpoints), or Temporal (strong durability, but a second server to run).
 - **Small samples per clause:** Uncapped Liability has 5 labeled instances in the test
   sample, so its F1 swings a lot from run to run (0.667 and 0.444 in two identical C
   runs).
-- **One test sample:** 60 contracts, one run per approach, temperature 0 but not fully
-  deterministic. Differences under about 0.02 F1 are within noise.
+- **One test sample:** 60 contracts. The 95% bootstrap intervals on detection F1 are 0.06
+  to 0.07 wide, and two identical C runs (temperature 0 is not fully deterministic) differed
+  by 0.007 F1 with 7 of 600 answers changed. Differences inside the intervals are not real
+  on this sample.
 - **Not measured:** quality after human review, reviewer time saved, PDF-specific accuracy
   (evals use CUAD's text versions; the UI check used one CUAD PDF).
 - **No OCR:** scanned PDFs are rejected with a clear message.

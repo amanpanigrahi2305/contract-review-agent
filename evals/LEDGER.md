@@ -214,3 +214,30 @@ C - B, B - A) on the same resampled contracts.
 - auto-accepted precision: the A and C intervals overlap a little, but the paired
   difference C - A stays above zero
 - C - B on F1: the paired difference is above zero, but only just
+
+**Result** (`evals/results/bootstrap.json`; the runs shown in the README: A `094910Z`,
+B `095031Z`, C `213345Z-nfkc`):
+
+| Run | Detection F1 [95% CI] | Span F1 [95% CI] | Auto-accepted precision [95% CI] |
+|---|---|---|---|
+| A | 0.866 [0.827, 0.899] | 0.808 [0.759, 0.852] | 0.834 [0.785, 0.880] |
+| B | 0.835 [0.800, 0.865] | 0.765 [0.726, 0.807] | 0.763 [0.716, 0.805] |
+| C | 0.863 [0.832, 0.894] | 0.804 [0.763, 0.844] | 0.913 [0.879, 0.947] |
+| C - A (paired) | -0.003 [-0.034, +0.030] | -0.005 [-0.046, +0.042] | +0.079 [+0.043, +0.120] |
+| C - B (paired) | +0.028 [-0.005, +0.066] | +0.038 [+0.003, +0.079] | +0.150 [+0.110, +0.192] |
+| B - A (paired) | -0.031 [-0.064, +0.001] | -0.043 [-0.085, +0.001] | -0.071 [-0.113, -0.031] |
+
+The entry 5 C run gives F1 0.870 [0.843, 0.897]; the 0.007 between the two C runs is well
+inside either interval.
+
+Against the prediction: F1 intervals are 0.062 to 0.072 wide and span F1 intervals 0.081
+to 0.093 (as predicted). A and C overlap on F1 and span F1, and the paired F1 difference
+includes zero (as predicted). For auto-accepted precision the A and C intervals overlap by
+only 0.001 (A up to 0.880, C from 0.879) and the paired difference stays above zero (as
+predicted). C - B on F1 was wrong: the interval [-0.005, +0.066] includes zero, so the
+verifier's gain in F1 over B is not clear on this sample; its gains in span F1 and
+auto-accepted precision are.
+
+What it means: on 60 contracts, A and C cannot be told apart on detection or span
+quality. What C buys over A is cost (28% less per contract) and auto-accepted precision
+(+0.079, a clear difference), and it pays with recall and review work.

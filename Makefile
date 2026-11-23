@@ -71,6 +71,7 @@ evals: ## Run approaches A, B, C on the test sample, then write the README table
 	$(PY) -m evals.run_evals --approach A --split test --n $(EVAL_N) --mode $(EVAL_MODE)
 	$(PY) -m evals.run_evals --approach B --split test --n $(EVAL_N) --mode $(EVAL_MODE)
 	$(PY) -m evals.run_evals --approach C --split test --n $(EVAL_N) --mode $(EVAL_MODE)
+	$(PY) -m evals.bootstrap
 	$(PY) -m evals.report
 
 .PHONY: evals-fake
@@ -80,6 +81,10 @@ evals-fake: ## Same as evals, with the fake model (no tokens, checks the pipelin
 .PHONY: evals-dev
 evals-dev: ## Run approach B on the 10-contract dev set (for error analysis)
 	$(PY) -m evals.run_evals --approach B --split dev --n 10 --mode $(EVAL_MODE)
+
+.PHONY: bootstrap
+bootstrap: ## 95% bootstrap intervals over contracts from the existing runs (no model calls)
+	$(PY) -m evals.bootstrap
 
 .PHONY: report
 report: ## Rewrite the README results table from evals/results/*.json
