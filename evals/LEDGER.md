@@ -143,3 +143,32 @@ Against A: same F1 (0.870 vs 0.866) and span F1 (0.815 vs 0.808) at 28% lower co
 contract (USD 0.0191 vs 0.0265), with higher precision (0.918 vs 0.827) and higher
 auto-accepted precision (0.919 vs 0.834), but lower recall (0.827 vs 0.909) and a
 5x larger review queue (15% vs 3.2%).
+
+---
+
+## 6. C on test again (same 60 contracts), with the NFKC grounding fix
+
+**Why a re-run:** the run in entry 5 used the grounding check before commit `b5276db`,
+which folds Unicode compatibility forms (NFKC) so that, for example, a Greek question mark
+U+037E in PDF text matches the ";" a model writes. The fix was found on a PDF upload after
+entry 5. The product ships with the fix, so the published C result should come from the
+same code. Nothing else changed: same sample, models, prompts, retrieval and verifier.
+The entry 5 file `C-test60-real-20261123T100536Z.json` is kept; `report.py` uses the
+newest clean real run of each approach.
+
+**What the fix can change on this sample (measured before the run, from the entry 5 raw
+file and the CUAD texts):** 6 of the 60 test contracts contain a character that NFKC
+changes (U+2026 "…" 152 times, U+2122 "™" 10, U+00B5 5, U+00BD 2, U+00BA 1). In the
+entry 5 run, 10 quotes failed grounding on the first try and 5 still failed after the
+retry; none of the 10 is in one of those 6 contracts. With the same model outputs, the fix
+would change no answer. So most of any difference in this re-run will come from run-to-run
+variation of the models (temperature 0 is not fully deterministic), not from the fix.
+
+**Prediction (2026-11-23, before the run):**
+- detection F1 0.870 -> 0.86 to 0.88; span F1 0.815 -> 0.80 to 0.83
+- auto-accepted precision 0.919 -> 0.90 to 0.94; review rate 15.0% -> 13% to 17%
+- grounding first try about 0.96; quotes still ungrounded after the retry about 5 (0 to 8)
+- 5 to 20 of the 600 present / not-present answers differ from the entry 5 run, mostly
+  verifier decisions on borderline passages
+- cost per contract about USD 0.019 (run cost USD 1.05 to 1.25); total spend after the
+  run about USD 7.0, under the USD 9 guard
