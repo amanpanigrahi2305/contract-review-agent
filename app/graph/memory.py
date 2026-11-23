@@ -16,11 +16,17 @@ from app.retrieval.index import InMemoryChunkIndex
 EMBED_BATCH = 256
 
 
-def embed_in_batches(embedder: Embedder, texts: list[str], meta: CallMeta) -> list[list[float]]:
+def embed_in_batches(
+    embedder: Embedder, texts: list[str], meta: CallMeta
+) -> tuple[list[list[float]], float]:
+    """Vectors for all texts, and their cost in USD (tokens x price, cache hits included)."""
     out: list[list[float]] = []
+    cost = 0.0
     for i in range(0, len(texts), EMBED_BATCH):
-        out.extend(embedder.embed(texts[i : i + EMBED_BATCH], meta=meta).vectors)
-    return out
+        res = embedder.embed(texts[i : i + EMBED_BATCH], meta=meta)
+        out.extend(res.vectors)
+        cost += res.cost_usd
+    return out, cost
 
 
 class InMemorySource:
@@ -30,6 +36,7 @@ class InMemorySource:
         self.docs: dict[str, Document] = {}
         self._retrievers: dict[str, HybridRetriever] = {}
         self._lock = threading.Lock()
+        self.embed_cost: dict[str, float] = {}
 
     def add(self, contract_id: str, doc: Document) -> None:
         self.docs[contract_id] = doc
@@ -46,7 +53,8 @@ class InMemorySource:
                 return len(self._retrievers[contract_id].index.chunks())
         s = self.settings
         chunks = chunk_document(self.docs[contract_id], s.chunk_tokens, s.chunk_overlap_tokens)
-        vecs = embed_in_batches(self.embedder, [c.text for c in chunks], meta)
+        vecs, cost = embed_in_batches(self.embedder, [c.text for c in chunks], meta)
+        self.embed_cost[contract_id] = cost
         r = HybridRetriever(InMemoryChunkIndex(chunks, vecs), self.embedder, rrf_k=s.rrf_k)
         with self._lock:
             self._retrievers[contract_id] = r
