@@ -56,7 +56,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S", "B"]
+"tests/**" = ["S", "B", "E501"]
 "loadtest/**" = ["S"]
 
 [tool.pyright]
@@ -65,6 +65,8 @@ exclude = ["**/node_modules", "ui", "data", "var", ".venv"]
 pythonVersion = "3.12"
 typeCheckingMode = "standard"
 reportMissingTypeStubs = false
+# LangGraph fills state keys in graph order; partial TypedDicts are by design.
+reportTypedDictNotRequiredAccess = false
 venvPath = "."
 venv = ".venv"
 
