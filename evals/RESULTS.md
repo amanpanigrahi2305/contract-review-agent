@@ -5,8 +5,8 @@ Test sample: 60 contracts from the official CUAD v1 test split (fixed seed), 10 
 | Approach | Model | Contracts | Detection P / R / F1 | Span F1 | Gov. law value acc. | Expiration value acc. | Grounded 1st try | Review rate | Auto-accepted precision | Cost / contract | Latency p50 / p95 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | A. Baseline: full contract, one call | `gpt-4.1` | 60 | 0.827 / 0.909 / 0.866 | 0.808 | 100.0% (n=45) | 63.6% (n=33) | 96.1% | 3.2% | 0.834 | $0.0265 | 3.3 s / 5.6 s |
-| B. RAG: hybrid retrieval + small model + grounding check/retry | `gpt-4.1-mini` | 60 | 0.751 / 0.939 / 0.835 | 0.765 | 97.8% (n=45) | 45.5% (n=33) | 95.8% | 3.2% | 0.763 | $0.0097 | 3.1 s / 11.5 s |
-| C. B + one improvement | `gpt-4.1-mini` | 60 | 0.918 / 0.827 / 0.870 | 0.815 | 97.8% (n=45) | 39.4% (n=33) | 96.2% | 15.0% | 0.919 | $0.0191 | 4.3 s / 6.0 s |
+| B. RAG: hybrid retrieval + small model + grounding check/retry | `gpt-4.1-mini` + `text-embedding-3-small` | 60 | 0.751 / 0.939 / 0.835 | 0.765 | 97.8% (n=45) | 45.5% (n=33) | 95.8% | 3.2% | 0.763 | $0.0097 | 3.1 s / 11.5 s |
+| C. B + large-model verifier on present answers | `gpt-4.1-mini` + `text-embedding-3-small` + `gpt-4.1` verifier | 60 | 0.918 / 0.827 / 0.870 | 0.815 | 97.8% (n=45) | 39.4% (n=33) | 96.2% | 15.0% | 0.919 | $0.0191 | 4.3 s / 6.0 s |
 
 **Per clause type (test sample):**
 
@@ -22,6 +22,13 @@ Test sample: 60 contracts from the official CUAD v1 test split (fixed seed), 10 
 | Exclusivity | 20 | 0.884 / 0.791 | 0.800 / 0.667 | 0.821 / 0.718 |
 | Change Of Control | 13 | 0.783 / 0.696 | 0.579 / 0.526 | 0.667 / 0.667 |
 | Anti-Assignment | 37 | 0.986 / 0.986 | 0.949 / 0.872 | 0.972 / 0.917 |
+
+**Cost per contract** (token counts x list prices in `app/config.py`):
+
+- A. Baseline: full contract, one call: mean $0.0265 per contract (min $0.0055, max $0.1198; `gpt-4.1`)
+- B. RAG: hybrid retrieval + small model + grounding check/retry: mean $0.0097 per contract (min $0.0038, max $0.0178; `gpt-4.1-mini` + `text-embedding-3-small`)
+- C. B + large-model verifier on present answers: mean $0.0191 per contract (min $0.0038, max $0.0322; `gpt-4.1-mini` + `text-embedding-3-small` + `gpt-4.1` verifier)
+- Billed for these three test runs together: $3.32
 
 **Source files:**
 

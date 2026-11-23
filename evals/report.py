@@ -20,13 +20,14 @@ START, END = "<!-- RESULTS:START -->", "<!-- RESULTS:END -->"
 APPROACHES = {
     "A": "A. Baseline: full contract, one call",
     "B": "B. RAG: hybrid retrieval + small model + grounding check/retry",
-    "C": "C. B + one improvement",
+    "C": "C. B + large-model verifier on present answers",
 }
 NOT_MEASURED = "not measured yet"
 
 
 def load_runs() -> list[dict[str, Any]]:
-    return [json.loads(p.read_text()) for p in sorted(RESULTS.glob("*.json"))]
+    runs = [json.loads(p.read_text()) for p in sorted(RESULTS.glob("*.json"))]
+    return [r for r in runs if "approach" in r]  # skip other result files (injection check)
 
 
 def pick(runs: list[dict[str, Any]], approach: str, split: str = "test") -> dict[str, Any] | None:
@@ -43,6 +44,17 @@ def pick(runs: list[dict[str, Any]], approach: str, split: str = "test") -> dict
         return (-tier, r["finished_at"])
 
     return max(cands, key=rank) if cands else None
+
+
+def models_used(r: dict[str, Any]) -> str:
+    m = r["models"]
+    if r["approach"] == "A":
+        return f"`{m['large']}`"
+    variant = (r.get("settings") or {}).get("variant") or {}
+    out = f"`{m['small']}` + `{m['embed']}`"
+    if variant.get("verify_with") == "large":
+        out += f" + `{m['large']}` verifier"
+    return out
 
 
 def f3(x: float | None) -> str:
@@ -78,7 +90,7 @@ def overall_table(runs: list[dict[str, Any]]) -> str:
             lat += " (cache replay)"
         gl, ex = pc["governing_law"], pc["expiration_date"]
         rows.append(
-            f"| {label} | `{r['models']['used']}` | {r['n_contracts']} | "
+            f"| {label} | {models_used(r)} | {r['n_contracts']} | "
             f"{f3(o['precision'])} / {f3(o['recall'])} / {f3(o['f1'])} | {f3(o['span_f1'])} | "
             f"{pct(gl['value_accuracy'])} (n={gl['value_n']}) | "
             f"{pct(ex['value_accuracy'])} (n={ex['value_n']}) | "
@@ -124,6 +136,25 @@ def sources(runs: list[dict[str, Any]]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def cost_section(runs: list[dict[str, Any]]) -> str:
+    """Cost per contract: tokens x list price (cache hits priced too), from the result files."""
+    lines = []
+    total = 0.0
+    for k, name in APPROACHES.items():
+        r = pick(runs, k)
+        if r is None or r["mode"] != "real":
+            lines.append(f"- {name}: {NOT_MEASURED}")
+            continue
+        costs = sorted(c["cost_usd"] for c in r["contracts"])
+        total += r["spend_usd"]
+        lines.append(
+            f"- {name}: mean ${r['ops']['cost_per_contract_mean']:.4f} per contract "
+            f"(min ${costs[0]:.4f}, max ${costs[-1]:.4f}; {models_used(r)})"
+        )
+    lines.append(f"- Billed for these three test runs together: ${total:.2f}")
+    return "\n".join(lines) + "\n"
+
+
 def build() -> str:
     runs = load_runs()
     any_test = [r for r in runs if r["split"] == "test"]
@@ -139,6 +170,8 @@ def build() -> str:
         + overall_table(runs)
         + "\n**Per clause type (test sample):**\n\n"
         + per_clause_table(runs)
+        + "\n**Cost per contract** (token counts x list prices in `app/config.py`):\n\n"
+        + cost_section(runs)
         + "\n**Source files:**\n\n"
         + sources(runs)
     )
