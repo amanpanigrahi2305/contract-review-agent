@@ -82,7 +82,10 @@ class Settings(BaseSettings):
     # --- API / jobs ---
     max_upload_mb: float = 10.0
     max_text_chars: int = 2_000_000
-    job_mode: Literal["worker", "inline"] = "worker"
+    # worker   = a separate `python -m app.worker` process claims jobs (docker-compose, make dev)
+    # embedded = the same worker loop in a thread of the API process (one-service deploys)
+    # inline   = run each job as a request background task (tests)
+    job_mode: Literal["worker", "embedded", "inline"] = "worker"
     job_lease_s: float = 120.0
     worker_poll_s: float = 1.0
     cors_origins: str = "http://localhost:5173"

@@ -111,7 +111,16 @@ def create_app(ctx: AppContext | None = None, settings: Settings | None = None) 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.ctx = ctx or AppContext.create(settings or get_settings())
+        embedded = None
+        if app.state.ctx.settings.job_mode == "embedded":
+            from app.worker import start_embedded
+
+            embedded = start_embedded(app.state.ctx)
         yield
+        if embedded is not None:
+            thread, stop = embedded
+            stop.set()
+            thread.join(timeout=10)
         if ctx is None:
             app.state.ctx.close()
 
