@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: cra
+          POSTGRES_PASSWORD: cra
+          POSTGRES_DB: cra_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cra -d cra_test"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      # Enables the tests marked `pg` (pgvector search, Postgres checkpointer).
+      TEST_DATABASE_URL: postgresql+psycopg://cra:cra@localhost:5432/cra_test
+      MODEL_MODE: fake
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - run: make check
+
