@@ -221,3 +221,21 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- contract-review-agent ---
+# Agent instructions and progress notes stay local, never committed.
+CLAUDE.md
+PROGRESS.md
+# Secrets
+.env
+.env.*
+!.env.example
+# Dataset (downloaded by , CC BY 4.0, not redistributed here)
+data/
+# Local runtime state: run logs, LLM response cache, spend ledger, uploads
+var/
+# UI
+ui/node_modules/
+ui/dist/
+# Load test raw output
+loadtest/out/
