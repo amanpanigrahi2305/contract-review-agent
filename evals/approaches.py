@@ -184,4 +184,7 @@ def run_graph(
 
 VARIANTS: dict[str, Variant] = {
     "B": Variant(name="B"),
+    # C = B + one change: the large model gives a second opinion on every grounded
+    # "present" answer (see evals/ERRORS.md and evals/LEDGER.md entry 4)
+    "C": Variant(name="C", verify_with="large"),
 }

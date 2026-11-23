@@ -23,17 +23,18 @@ from langgraph.types import Checkpointer, Send, interrupt
 from app.checks.confidence import ConfidenceRules, find_conflicts, level, score
 from app.checks.normalizers import durations_in, normalize_value
 from app.checks.schema import clamp_confidence, schema_problems
-from app.clauses import CLAUSE_KEYS, CLAUSES_BY_KEY
+from app.clauses import CLAUSE_KEYS, CLAUSES_BY_KEY, NOT_THIS
 from app.graph.answer import ClauseAnswer, apply_decision, missing_answer
 from app.graph.deps import GraphDeps
-from app.graph.prompts import FEEDBACK, extract_messages
-from app.graph.schemas import ClauseExtraction
+from app.graph.prompts import FEEDBACK, extract_messages, verify_messages
+from app.graph.schemas import ClauseExtraction, Verification
 from app.llm.base import BudgetExceeded, CallMeta, ModelError
 from app.runlog import step
 from app.tracing import set_attrs
 
 log = logging.getLogger(__name__)
 MAX_ATTEMPTS = 2
+VERIFY_CONTEXT_CHARS = 600  # text shown around the passage to the verifier
 
 
 class ContractState(TypedDict, total=False):
@@ -57,6 +58,7 @@ class ClauseState(TypedDict, total=False):
     model: str | None
     check: dict[str, Any] | None
     first_check_passed: bool | None
+    verification: dict[str, Any] | None
     error: str | None
     usage: dict[str, float]
     results: Annotated[list[dict[str, Any]], operator.add]
@@ -178,11 +180,54 @@ def build_clause_graph(deps: GraphDeps):
     def route_after_check(state: ClauseState) -> str:
         chk = state.get("check") or {}
         if chk.get("passed"):
-            return "finalize"
+            present = bool((state.get("extraction") or {}).get("present"))
+            return "verify" if present and v.verify_with else "finalize"
         return "retry" if state.get("attempt", 1) < MAX_ATTEMPTS else "finalize"
 
     def retry(state: ClauseState) -> dict[str, Any]:
         return {"attempt": state.get("attempt", 1) + 1}
+
+    def verify(state: ClauseState) -> dict[str, Any]:
+        """Approach C: an independent second opinion on a grounded "present" answer."""
+        cid, key = state["contract_id"], state["clause"]
+        clause = CLAUSES_BY_KEY[key]
+        chk = state.get("check") or {}
+        start, end = int(chk["start"]), int(chk["end"])
+        text = deps.source.text(cid)
+        messages = verify_messages(
+            clause,
+            NOT_THIS[key],
+            text[max(0, start - VERIFY_CONTEXT_CHARS) : start],
+            text[start:end],
+            text[end : end + VERIFY_CONTEXT_CHARS],
+        )
+        model = deps.chat_large if v.verify_with == "large" and deps.chat_large else deps.chat
+        budget = deps.budget(state["run_id"])
+        meta = CallMeta(state["run_id"], cid, "verify", key, state.get("attempt", 1))
+        with step("verify", run_id=state["run_id"], contract_id=cid, clause=key):
+            try:
+                budget.reserve()
+                res = model.parse(
+                    messages=messages,
+                    schema=Verification,
+                    meta=meta,
+                    max_output_tokens=300,
+                    context={"clause": key, "quote": text[start:end]},
+                )
+            except BudgetExceeded as e:
+                return {"verification": {"error": e.reason}}
+            except ModelError:
+                return {"verification": {"error": "model_error"}}
+        budget.record(res.cost_usd)
+        usage = _usage_add(
+            state.get("usage"),
+            calls=1,
+            cost_usd=res.cost_usd,
+            prompt_tokens=res.prompt_tokens,
+            completion_tokens=res.completion_tokens,
+            latency_ms=res.latency_ms,
+        )
+        return {"verification": {**res.parsed.model_dump(), "model": res.model}, "usage": usage}
 
     def finalize(state: ClauseState) -> dict[str, Any]:
         cid, key = state["contract_id"], state["clause"]
@@ -223,6 +268,18 @@ def build_clause_graph(deps: GraphDeps):
         flags += extra_flags
         if present and not grounded:
             flags.append(f"check:{chk.get('reason')}")
+        reason = ex.get("reason")
+        ver = state.get("verification")
+        if ver and ver.get("error"):
+            flags.append("verify_skipped")
+        elif ver and ver.get("establishes_clause") is False:
+            # The verifier says the passage is a look-alike: report "not present", keep the
+            # candidate passage for the reviewer, and send it to the review queue.
+            present = False
+            value = None
+            flags.append("verifier_rejected")
+            conf = round(min(conf, 1.0 - clamp_confidence(ver.get("confidence", 0.5))), 4)
+            reason = f"{reason} | Verifier: {ver.get('reason')}"
         lvl = level(conf, flags, deps.rules)
         answer = ClauseAnswer(
             clause=key,
@@ -236,7 +293,7 @@ def build_clause_graph(deps: GraphDeps):
             confidence=conf,
             confidence_level=lvl,  # type: ignore[arg-type]
             model_confidence=model_conf,
-            reason=ex.get("reason"),
+            reason=reason,
             flags=flags,
             status="needs_review" if lvl == "low" else "auto_accepted",
             attempts=int(state.get("attempt", 1)),
@@ -256,12 +313,14 @@ def build_clause_graph(deps: GraphDeps):
     g.add_node("extract", extract)
     g.add_node("check", check)
     g.add_node("retry", retry)
+    g.add_node("verify", verify)
     g.add_node("finalize", finalize)
     g.add_edge(START, "retrieve")
     g.add_edge("retrieve", "extract")
     g.add_conditional_edges("extract", route_after_extract, ["check", "finalize"])
-    g.add_conditional_edges("check", route_after_check, ["finalize", "retry"])
+    g.add_conditional_edges("check", route_after_check, ["finalize", "retry", "verify"])
     g.add_edge("retry", "retrieve")
+    g.add_edge("verify", "finalize")
     g.add_edge("finalize", END)
     return g.compile()
 

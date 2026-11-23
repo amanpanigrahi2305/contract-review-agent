@@ -44,6 +44,17 @@ class ClauseFinding(BaseModel):
     reason: str = Field(description="One short sentence explaining the answer.")
 
 
+class Verification(BaseModel):
+    """Second opinion on one "present" answer (approach C). Reason comes first, so the model
+    explains before it decides."""
+
+    reason: str = Field(description="One or two sentences: does the passage meet the definition?")
+    establishes_clause: bool = Field(
+        description="True only if the passage itself establishes this clause type."
+    )
+    confidence: float = Field(description="Probability from 0 to 1 that your decision is right.")
+
+
 class BaselineExtraction(BaseModel):
     """All 10 clause types in one call (approach A)."""
 

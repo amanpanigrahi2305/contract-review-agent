@@ -33,6 +33,8 @@ export const FLAG_HELP: Record<string, string> = {
   missing: "Not processed (cost, time or call limit, or a model error).",
   quote_outside_excerpt: "The quote is in the contract but not where the model said.",
   relative_expiration: "The term is relative (e.g. 5 years from start), no fixed date.",
+  verifier_rejected: "A second check by the large model says this passage does not meet the definition.",
+  verify_skipped: "The second check did not run (limit or model error).",
 };
 
 export function flagText(flag: string): string {

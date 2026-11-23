@@ -6,25 +6,25 @@ Test sample: 60 contracts from the official CUAD v1 test split (fixed seed), 10 
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | A. Baseline: full contract, one call | `gpt-4.1` | 60 | 0.827 / 0.909 / 0.866 | 0.808 | 100.0% (n=45) | 63.6% (n=33) | 96.1% | 3.2% | 0.834 | $0.0265 | 3.3 s / 5.6 s |
 | B. RAG: hybrid retrieval + small model + grounding check/retry | `gpt-4.1-mini` | 60 | 0.751 / 0.939 / 0.835 | 0.765 | 97.8% (n=45) | 45.5% (n=33) | 95.8% | 3.2% | 0.763 | $0.0097 | 3.1 s / 11.5 s |
-| C. B + one improvement | not measured yet | | | | | | | | | | |
+| C. B + one improvement | `gpt-4.1-mini` | 60 | 0.918 / 0.827 / 0.870 | 0.815 | 97.8% (n=45) | 39.4% (n=33) | 96.2% | 15.0% | 0.919 | $0.0191 | 4.3 s / 6.0 s |
 
 **Per clause type (test sample):**
 
-| Clause | Labeled present | A: F1 / span F1 | B: F1 / span F1 |
-|---|---|---|---|
-| Governing Law | 46 | 0.989 / 0.968 | 0.989 / 0.968 |
-| Expiration Date | 44 | 0.925 / 0.882 | 0.933 / 0.867 |
-| Renewal Term | 14 | 0.875 / 0.813 | 0.800 / 0.800 |
-| Termination For Convenience | 17 | 0.789 / 0.737 | 0.739 / 0.696 |
-| Cap On Liability | 21 | 0.667 / 0.606 | 0.837 / 0.791 |
-| Uncapped Liability | 5 | 0.385 / 0.231 | 0.333 / 0.333 |
-| Non-Compete | 14 | 0.774 / 0.581 | 0.647 / 0.353 |
-| Exclusivity | 20 | 0.884 / 0.791 | 0.800 / 0.667 |
-| Change Of Control | 13 | 0.783 / 0.696 | 0.579 / 0.526 |
-| Anti-Assignment | 37 | 0.986 / 0.986 | 0.949 / 0.872 |
+| Clause | Labeled present | A: F1 / span F1 | B: F1 / span F1 | C: F1 / span F1 |
+|---|---|---|---|---|
+| Governing Law | 46 | 0.989 / 0.968 | 0.989 / 0.968 | 1.000 / 0.978 |
+| Expiration Date | 44 | 0.925 / 0.882 | 0.933 / 0.867 | 0.881 / 0.833 |
+| Renewal Term | 14 | 0.875 / 0.813 | 0.800 / 0.800 | 0.880 / 0.880 |
+| Termination For Convenience | 17 | 0.789 / 0.737 | 0.739 / 0.696 | 0.889 / 0.833 |
+| Cap On Liability | 21 | 0.667 / 0.606 | 0.837 / 0.791 | 0.706 / 0.706 |
+| Uncapped Liability | 5 | 0.385 / 0.231 | 0.333 / 0.333 | 0.667 / 0.444 |
+| Non-Compete | 14 | 0.774 / 0.581 | 0.647 / 0.353 | 0.593 / 0.370 |
+| Exclusivity | 20 | 0.884 / 0.791 | 0.800 / 0.667 | 0.821 / 0.718 |
+| Change Of Control | 13 | 0.783 / 0.696 | 0.579 / 0.526 | 0.667 / 0.667 |
+| Anti-Assignment | 37 | 0.986 / 0.986 | 0.949 / 0.872 | 0.972 / 0.917 |
 
 **Source files:**
 
 - A: `evals/results/A-test60-real-20261123T094910Z.json` (real model, 60 contracts, run cost $1.5900)
 - B: `evals/results/B-test60-real-20261123T095031Z.json` (real model, 60 contracts, run cost $0.5831)
-- C: not measured yet
+- C: `evals/results/C-test60-real-20261123T100536Z.json` (real model, 60 contracts, run cost $1.1459)

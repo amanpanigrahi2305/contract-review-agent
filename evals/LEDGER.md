@@ -76,3 +76,70 @@ some calls, so the second attempt replayed 14 (A) and 132 (B) answers from the c
 the two ran at the same time, which mixed their spend counts. Their quality metrics are
 close to the clean runs above (A F1 0.862, B F1 0.841), but their latency is not real, so
 they are kept for the record only. `report.py` uses the clean runs.
+
+---
+
+## 4. C on dev (10 contracts): B + a verifier pass by the large model
+
+**The one change** (chosen from `evals/ERRORS.md`): after the grounding check passes for a
+"present" answer, `gpt-4.1` sees the cited passage with 600 characters of context on each
+side, the CUAD definition and a short "does not count" note, writes its reason first and
+then decides. If it says the passage does not establish the clause, the answer becomes
+"not present" (the candidate passage is kept) and goes to the review queue. Retrieval,
+chunking, the extraction prompt and the small model are unchanged from B.
+
+Why: 13 of 23 dev errors were look-alike passages marked present (groups 1 and 2), all
+auto-accepted with confidence >= 0.8. A second, independent judgment targets exactly
+those, and its disagreement is the review signal that self-reported confidence was not.
+
+**Prediction (2026-11-23, before the run):**
+- false positives 13 -> about 6; true positives 41 -> about 39
+- detection precision 0.759 -> about 0.87; recall 0.932 -> about 0.89; F1 0.837 -> about 0.88
+- review rate 0.03 -> about 0.10
+- cost per contract USD 0.010 -> about 0.022 (one large-model call per present answer)
+
+**Result** (`evals/results/C-dev10-real-20261123T100432Z.json`, no cache): TP 35, FP 2,
+FN 9, TN 54. Precision 0.946 / recall 0.795 / F1 0.864; span F1 0.840; review rate 0.19;
+auto-accepted precision 0.943; cost per contract USD 0.0207; latency p50 5.0 s, p95 7.3 s.
+Run cost USD 0.21.
+
+The verifier rejected 17 "present" answers: 11 were real false positives and 6 were true
+clauses (renewal x2, uncapped liability, change of control, anti-assignment, expiration
+"until terminated"). Precision rose more than predicted and recall fell more than
+predicted; F1 rose less than predicted (+0.027, not +0.04). The 6 wrongly rejected clauses
+are not lost silently: all rejections go to the review queue with the candidate passage.
+I did not tune the verifier further on dev; the test run below uses it as is.
+
+---
+
+## 5. C on test (60 contracts)
+
+**Prediction (2026-11-23, before the run, written together with entry 4):**
+- detection precision 0.751 -> about 0.84; recall 0.939 -> about 0.91; F1 0.835 -> about
+  0.87 (close to A's 0.866)
+- span F1 0.765 -> about 0.79
+- review rate 3% -> about 9%; auto-accepted precision 0.763 -> about 0.88
+- cost per contract USD 0.0097 -> about 0.022 (still below A's 0.0265); latency p50 3.1 s
+  -> about 4.5 s
+
+**Result** (`evals/results/C-test60-real-20261123T100536Z.json`, no cache): TP 191, FP 17,
+FN 40, TN 352. Precision 0.918 / recall 0.827 / F1 0.870; span F1 0.815; grounding first
+try 0.962; review rate 15.0%; auto-accepted precision 0.919; cost per contract USD
+0.0191; latency p50 4.3 s, p95 6.0 s. Run cost USD 1.15.
+
+Against the prediction: F1 0.870 (predicted about 0.87), span F1 0.815 (about 0.79),
+auto-accepted precision 0.919 (about 0.88), cost USD 0.0191 (about 0.022), latency p50
+4.3 s (about 4.5 s). Precision went higher (0.918 vs about 0.84) and recall lower (0.827 vs
+about 0.91) than predicted, the same pattern as on dev. Review rate 15% (predicted about
+9%).
+
+Against B: F1 +0.035, precision +0.167, recall -0.112, auto-accepted precision
+0.763 -> 0.919. The verifier rejected 80 "present" answers: 51 were false positives and 29
+were true clauses, which now wait in the review queue instead of being auto-accepted
+as wrong or right. Expiration value accuracy fell from 45.5% to 39.4% because rejected
+expiration answers lose their value.
+
+Against A: same F1 (0.870 vs 0.866) and span F1 (0.815 vs 0.808) at 28% lower cost per
+contract (USD 0.0191 vs 0.0265), with higher precision (0.918 vs 0.827) and higher
+auto-accepted precision (0.919 vs 0.834), but lower recall (0.827 vs 0.909) and a
+5x larger review queue (15% vs 3.2%).

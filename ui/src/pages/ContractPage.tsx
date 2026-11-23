@@ -104,6 +104,9 @@ export default function ContractPage() {
               {clause.quote && clause.start_char == null && (
                 <p className="error small">This quote was not found in the contract text (ungrounded):</p>
               )}
+              {clause.quote && clause.present === false && (
+                <p className="warn small">Candidate passage, not accepted as this clause:</p>
+              )}
               {clause.quote && <blockquote>{clause.quote}</blockquote>}
               {clause.start_char != null && (
                 <p className="muted small">

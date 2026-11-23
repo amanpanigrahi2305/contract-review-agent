@@ -48,7 +48,8 @@ class Variant:
     query: Callable[[ClauseType], str] = lambda c: c.query
     retrieval_k: int | None = None  # None -> settings.retrieval_k
     retry_k: int | None = None
-    escalate_low_to_large: bool = False
+    # C: a second opinion on every grounded "present" answer ("large" = CHAT_MODEL_LARGE)
+    verify_with: str | None = None
 
 
 @dataclass

@@ -12,7 +12,7 @@ from typing import Any
 from pydantic import BaseModel
 
 from app.clauses import CLAUSE_KEYS
-from app.graph.schemas import BaselineExtraction, ClauseExtraction, ClauseFinding
+from app.graph.schemas import BaselineExtraction, ClauseExtraction, ClauseFinding, Verification
 
 PATTERNS: dict[str, re.Pattern[str]] = {
     k: re.compile(p, re.IGNORECASE)
@@ -84,4 +84,7 @@ def heuristic_answer(schema: type[BaseModel], ctx: dict[str, Any]) -> dict[str, 
                 reason="keyword match (fake model)" if quote else "no keyword match (fake model)",
             ).model_dump()
         return out
+    if schema is Verification:
+        ok = PATTERNS[ctx["clause"]].search(ctx.get("quote", "")) is not None
+        return {"reason": "keyword check (fake model)", "establishes_clause": ok, "confidence": 0.7}
     raise TypeError(f"fake model has no heuristic for {schema.__name__}")

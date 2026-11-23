@@ -17,6 +17,34 @@ def by_clause(answers: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     return {a["clause"]: a for a in answers}
 
 
+def test_verifier_rejects_look_alike_and_sends_it_to_review() -> None:
+    from dataclasses import replace
+
+    from app.graph.schemas import Verification
+
+    def script(schema: type[BaseModel], ctx: dict[str, Any], n: int) -> dict[str, Any]:
+        if schema is Verification:  # second opinion: reject the anti-assignment passage
+            ok = ctx["clause"] != "anti_assignment"
+            return {"reason": "checked", "establishes_clause": ok, "confidence": 0.9}
+        return answer(ctx["clause"], ctx["windows"])
+
+    deps, _, sink, cid = make_deps(script)
+    deps.variant = replace(deps.variant, name="C", verify_with="large")
+    out = start_run(build_graph(deps, InMemorySaver()), cid, "r1", "t1")
+    assert out.pending == ["anti_assignment"]
+    d = by_clause(sink.drafts[cid])
+    aa = d["anti_assignment"]
+    assert aa["present"] is False and "verifier_rejected" in aa["flags"]
+    assert aa["quote"] and aa["start_char"] is not None  # candidate kept for the reviewer
+    assert aa["status"] == "needs_review" and aa["confidence"] <= 0.1 + 1e-9
+    assert d["governing_law"]["present"] is True and d["governing_law"]["status"] == "auto_accepted"
+    # one verification call per present answer, none for absent ones
+    calls = deps.chat.calls  # type: ignore[attr-defined]
+    n_verify = sum(1 for c in calls if c["meta"].step == "verify")
+    n_present = sum(1 for k in d if k in GOLD_QUOTES)
+    assert n_verify == n_present
+
+
 def test_pass_path_all_grounded_no_review() -> None:
     deps, _, sink, cid = make_deps()
     graph = build_graph(deps, InMemorySaver())

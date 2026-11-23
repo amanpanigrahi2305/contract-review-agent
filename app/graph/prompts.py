@@ -43,14 +43,36 @@ numbered subsection. Do not paraphrase, shorten with "...", fix typos or join pa
 4. confidence: your probability from 0 to 1 that both present and quote are right."""
 
 
+SYSTEM_VERIFY = f"""You check one finding from a contract review. Another reviewer said \
+the PASSAGE below is an example of a clause type. Decide independently whether the passage \
+itself establishes that clause type under the definition.
+
+{SECURITY_RULE}
+
+Rules:
+1. Judge the passage; the text around it is only context.
+2. Apply the definition strictly and read the "Does not count" note.
+3. If the passage says the opposite (for example "non-exclusive", "only for cause", \
+"liability shall not exceed"), answer false.
+4. Write the reason first, then establishes_clause, then confidence."""
+
+
 def _neutralize(text: str) -> str:
     """Contract text cannot close our data tags early."""
-    return (
-        text.replace("</excerpt>", "</ excerpt>")
-        .replace("<excerpt", "< excerpt")
-        .replace("</contract>", "</ contract>")
-        .replace("<contract", "< contract")
+    for tag in ("excerpt", "contract", "passage", "context"):
+        text = text.replace(f"</{tag}>", f"</ {tag}>").replace(f"<{tag}", f"< {tag}")
+    return text
+
+
+def verify_messages(
+    clause: ClauseType, not_this: str, before: str, passage: str, after: str
+) -> list[dict[str, str]]:
+    user = (
+        f"{clause_brief(clause)}\nDoes not count: {not_this}\n\n<context>\n"
+        f"{_neutralize(before)}<passage>{_neutralize(passage)}</passage>{_neutralize(after)}\n"
+        "</context>"
     )
+    return [{"role": "system", "content": SYSTEM_VERIFY}, {"role": "user", "content": user}]
 
 
 def clause_brief(c: ClauseType) -> str:

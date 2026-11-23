@@ -315,6 +315,7 @@ def create_app(ctx: AppContext | None = None, settings: Settings | None = None) 
         w.writeheader()
         for r, c in rows:
             item = decided.get((r.contract_id, r.clause))
+            cite = bool(r.present)  # no citation for "not present" (even with a candidate)
             w.writerow(
                 {
                     "contract_id": r.contract_id,
@@ -323,10 +324,10 @@ def create_app(ctx: AppContext | None = None, settings: Settings | None = None) 
                     "label": r.label,
                     "present": "" if r.present is None else ("yes" if r.present else "no"),
                     "normalized_value": _csv_cell(r.normalized_value),
-                    "quote": _csv_cell(r.quote),
-                    "start_char": r.start_char,
-                    "end_char": r.end_char,
-                    "page": r.page,
+                    "quote": _csv_cell(r.quote) if cite else "",
+                    "start_char": r.start_char if cite else None,
+                    "end_char": r.end_char if cite else None,
+                    "page": r.page if cite else None,
                     "confidence": None if r.confidence is None else round(r.confidence, 3),
                     "confidence_level": r.confidence_level,
                     "status": r.status,

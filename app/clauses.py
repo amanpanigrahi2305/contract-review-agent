@@ -140,3 +140,26 @@ CLAUSES: tuple[ClauseType, ...] = (
 CLAUSE_KEYS: tuple[str, ...] = tuple(c.key for c in CLAUSES)
 CLAUSES_BY_KEY: dict[str, ClauseType] = {c.key: c for c in CLAUSES}
 CLAUSES_BY_LABEL: dict[str, ClauseType] = {c.label: c for c in CLAUSES}
+
+# Look-alikes that do NOT meet the CUAD definition. Used only by the verifier (approach C).
+# Written from the CUAD definitions after the dev-set error analysis (evals/ERRORS.md).
+NOT_THIS: dict[str, str] = {
+    "governing_law": "A clause that only picks the courts, venue or arbitration seat.",
+    "expiration_date": "Termination rights, notice periods or survival clauses.",
+    "renewal_term": "A one-off extension that depends on a condition (for example a make-good "
+    "period), or a term that continues only if both parties later agree in writing.",
+    "termination_for_convenience": "Termination for breach, insolvency or other listed "
+    "conditions or events; a notice of non-renewal at the end of the term.",
+    "cap_on_liability": "A clause that says liability is unlimited or that a cap does not apply.",
+    "uncapped_liability": "An indemnity, or a liability cap, on its own. This clause type needs "
+    "text saying a cap or limitation does NOT apply to some claims, or that liability is "
+    "unlimited.",
+    "non_compete": "Confidentiality, non-solicitation of employees, or an exclusive appointment "
+    "that does not restrict competing activity.",
+    "exclusivity": "An ordinary supply or purchase obligation with no exclusive, sole, only or "
+    '"all requirements" commitment; a contract or grant that is called non-exclusive.',
+    "change_of_control": "An assignment clause that only lets a party assign WITHOUT consent in "
+    "a merger or sale (no termination right and no consent or notice caused by the change "
+    "of control).",
+    "anti_assignment": "A clause that lets a party assign freely, with no consent or notice.",
+}

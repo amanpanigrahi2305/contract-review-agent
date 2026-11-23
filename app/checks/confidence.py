@@ -8,8 +8,11 @@ Hard flags (any one sends the clause to review):
 - value_not_normalized: a value clause is present but its value could not be normalized
 - conflict:<clause>: the same passage was given for an unrelated clause type
 - missing: not processed (cost/time/call cap or model error)
+- verifier_rejected: (approach C) the second-opinion model says the passage does not
+  establish the clause; the answer becomes "not present" and a person checks it
 Soft flags (lower the score, no review on their own):
 - quote_outside_excerpt: the quote is in the contract but not in the cited excerpt
+- relative_expiration, verify_skipped
 """
 
 from __future__ import annotations
@@ -24,6 +27,7 @@ HARD_FLAGS = (
     "value_not_normalized",
     "conflict",
     "missing",
+    "verifier_rejected",
 )
 
 
