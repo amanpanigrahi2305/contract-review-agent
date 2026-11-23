@@ -29,7 +29,8 @@ from app.graph.deps import GraphDeps
 from app.graph.prompts import FEEDBACK, extract_messages
 from app.graph.schemas import ClauseExtraction
 from app.llm.base import BudgetExceeded, CallMeta, ModelError
-from app.tracing import set_attrs, span
+from app.runlog import step
+from app.tracing import set_attrs
 
 log = logging.getLogger(__name__)
 MAX_ATTEMPTS = 2
@@ -81,7 +82,14 @@ def build_clause_graph(deps: GraphDeps):
         attempt = state.get("attempt", 1)
         clause = CLAUSES_BY_KEY[key]
         meta = CallMeta(state["run_id"], cid, "retrieve", key, attempt)
-        with span("retrieve", "RETRIEVER", clause=key, attempt=attempt) as sp:
+        with step(
+            "retrieve",
+            run_id=state["run_id"],
+            contract_id=cid,
+            clause=key,
+            attempt=attempt,
+            kind="RETRIEVER",
+        ) as sp:
             r = deps.source.retriever(cid)
             k = (v.retrieval_k or s.retrieval_k) if attempt == 1 else (v.retry_k or s.retry_k)
             hits = r.search(v.query(clause), k, meta)
@@ -104,7 +112,7 @@ def build_clause_graph(deps: GraphDeps):
         messages = extract_messages(clause, state["windows"], feedback)
         meta = CallMeta(state["run_id"], cid, "extract", key, attempt)
         budget = deps.budget(state["run_id"])
-        with span("extract", "CHAIN", clause=key, attempt=attempt):
+        with step("extract", run_id=state["run_id"], contract_id=cid, clause=key, attempt=attempt):
             try:
                 budget.reserve()
                 res = deps.chat.parse(
@@ -136,7 +144,13 @@ def build_clause_graph(deps: GraphDeps):
     def check(state: ClauseState) -> dict[str, Any]:
         ex = state["extraction"] or {}
         attempt = state.get("attempt", 1)
-        with span("check", "CHAIN", clause=state["clause"], attempt=attempt) as sp:
+        with step(
+            "check",
+            run_id=state["run_id"],
+            contract_id=state["contract_id"],
+            clause=state["clause"],
+            attempt=attempt,
+        ) as sp:
             if not ex.get("present"):
                 result: dict[str, Any] = {"passed": True, "reason": "absent"}
             else:
@@ -277,7 +291,7 @@ def build_graph(deps: GraphDeps, checkpointer: Checkpointer = None):
 
     def ingest(state: ContractState) -> dict[str, Any]:
         cid = state["contract_id"]
-        with span("ingest", "CHAIN", contract_id=cid) as sp:
+        with step("ingest", run_id=state["run_id"], contract_id=cid) as sp:
             try:
                 n = deps.source.ensure_indexed(cid, CallMeta(state["run_id"], cid, "ingest"))
             except BudgetExceeded as e:

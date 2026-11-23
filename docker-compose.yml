@@ -29,6 +29,10 @@ services:
       - phoenix:/mnt/data
     environment:
       PHOENIX_WORKING_DIR: /mnt/data
+      # Phoenix 22 turns auth on when it listens on a non-loopback address (as it does
+      # inside a container). The ports above are published on 127.0.0.1 only, so local
+      # auth is off. Turn it on before exposing Phoenix anywhere else.
+      PHOENIX_ENABLE_AUTH: "false"
 
   app:
     profiles: ["app"]
