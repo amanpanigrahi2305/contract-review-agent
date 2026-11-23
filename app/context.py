@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app import runlog
 from app.config import Settings
-from app.graph.deps import GraphDeps
+from app.graph.deps import GraphDeps, Variant
 from app.graph.workflow import build_graph
 from app.llm.factory import Models, build_models
 from app.store.db import make_engine, make_session_factory, psycopg_conninfo
@@ -62,6 +62,9 @@ class AppContext:
             chat_large=models.chat_large,
             source=source,
             sink=sink,
+            variant=Variant(
+                name="C" if settings.verifier() else "B", verify_with=settings.verifier()
+            ),
         )
         pool = None
         if engine.dialect.name == "postgresql":

@@ -63,6 +63,14 @@ class Settings(BaseSettings):
     retry_k: int = 10
     rrf_k: int = 60
 
+    # --- approach C verifier (product default; see evals/LEDGER.md entry 5) ---
+    # large = CHAT_MODEL_LARGE gives a second opinion on every grounded "present" answer;
+    # off = approach B (no verifier)
+    verify_with: Literal["large", "small", "off"] | None = "large"
+
+    def verifier(self) -> str | None:
+        return None if self.verify_with in (None, "off") else self.verify_with
+
     # --- confidence rules ---
     min_model_confidence: float = 0.6
     high_model_confidence: float = 0.85

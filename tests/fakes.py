@@ -79,6 +79,7 @@ def make_settings(**over: Any) -> Settings:
         "weak_retrieval_cosine": 0.0,
         "llm_cache": False,
         "runlog_path": "var/test-runlog.jsonl",
+        "verify_with": None,  # scripted answers cover the verifier in its own test
     }
     base.update(over)
     return Settings(**base)
