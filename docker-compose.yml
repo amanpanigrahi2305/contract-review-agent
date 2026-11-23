@@ -21,7 +21,7 @@ services:
       retries: 30
 
   phoenix:
-    image: arizephoenix/phoenix:latest
+    image: arizephoenix/phoenix:version-22.0.1
     ports:
       - "127.0.0.1:6006:6006"   # UI + OTLP/HTTP (/v1/traces)
       - "127.0.0.1:4317:4317"   # OTLP/gRPC
