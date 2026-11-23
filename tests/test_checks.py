@@ -41,6 +41,14 @@ def test_grounding_whitespace_cases() -> None:
     assert g.locate("   the courts of New York.  ").passed
 
 
+def test_grounding_ignores_layout_filler_but_not_words() -> None:
+    text = "the rights pursuant ------------- hereto and the obligations ____ of the parties"
+    g = GroundingChecker(text)
+    r = g.locate("the rights pursuant hereto and the obligations of the parties")
+    assert r.passed and r.start == 0 and r.end == len(text)
+    assert not g.locate("the rights pursuant thereto and the obligations of the parties").passed
+
+
 def test_grounding_fail_cases() -> None:
     g = GroundingChecker(TEXT)
     assert (

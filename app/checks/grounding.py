@@ -7,11 +7,17 @@ against invented clauses: an answer whose quote is not in the document is reject
 
 Normalization: runs of whitespace -> one space; curly quotes -> straight; dashes -> "-";
 non-breaking space -> space; soft hyphen removed. Case is kept (an exact quote).
+Layout filler (a run of 3+ of - _ . * = ~, e.g. "pursuant ------------- hereto" left by
+PDF conversion in CUAD texts) counts as whitespace: models drop it when they quote, and it
+carries no words, so the check still rejects any invented or changed wording.
 """
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
+
+_FILLER = re.compile(r"[-_.*=~‐-―]{3,}")
 
 _TRANSLATE = str.maketrans(
     {
@@ -45,9 +51,12 @@ class NormalizedText:
 def normalize_with_map(text: str) -> NormalizedText:
     out: list[str] = []
     idx: list[int] = []
+    filler = bytearray(len(text))
+    for m in _FILLER.finditer(text):
+        filler[m.start() : m.end()] = b"\x01" * (m.end() - m.start())
     prev_space = True  # drops leading whitespace
     for i, raw in enumerate(text):
-        ch = raw.translate(_TRANSLATE)
+        ch = " " if filler[i] else raw.translate(_TRANSLATE)
         if not ch:
             continue
         if ch.isspace():
