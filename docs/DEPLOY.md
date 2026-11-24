@@ -90,9 +90,10 @@ Leave `PHOENIX_COLLECTOR_ENDPOINT` unset (tracing off). Never put the API key in
 
 1. `GET /health` returns `"db":"ok"`.
 2. In the UI, upload a short TXT contract; the status goes Queued -> Processing -> Done or
-   Needs review within about a minute (longer if the service or Neon was asleep).
-3. Open the contract, click a clause: the quote is highlighted.
-4. Review queue: accept one item; **Export CSV** shows your name in the `reviewer` column.
+   Needs Review within about a minute (longer if the service or Neon was asleep).
+3. Open the contract, click a clause: the quote is highlighted in the contract text.
+4. Review: enter your name, accept one item; **Export CSV** (top right) shows your name in the
+   `reviewer` column.
 
 ## Alternative: Google Cloud Run + Neon
 
